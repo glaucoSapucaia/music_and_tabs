@@ -334,6 +334,75 @@ def tablature(
     console.print(table)
 
 
+@app.command()
+def render(
+    video_file: Path = typer.Argument(
+        ..., help="Vídeo de entrada (.mp4)", exists=True, readable=True,
+    ),
+    midi_file: Path = typer.Argument(
+        ..., help="MIDI de referência para sincronização (.mid)", exists=True, readable=True,
+    ),
+    scroll_png: Path = typer.Argument(
+        ..., help="PNG de rolo da tablatura (linha única longa)", exists=True, readable=True,
+    ),
+    output_name: str = typer.Option(
+        None, "--output-name", "-n",
+        help="Nome do arquivo de saída (sem extensão). Padrão: <video>_tab.",
+    ),
+    tab_height: float = typer.Option(
+        0.22, "--tab-height", help="Fração da altura total para o rodapé (0.1–0.4)",
+    ),
+    alpha: float = typer.Option(
+        0.88, "--alpha", help="Opacidade da tablatura (0=transparente, 1=opaco)",
+    ),
+    offset: float = typer.Option(
+        0.0, "--offset", help="Offset em segundos se o vídeo começar antes da música",
+    ),
+) -> None:
+    """Renderiza vídeo com scroll contínuo da tablatura no rodapé."""
+    settings = load_settings()
+    setup_logging(settings)
+
+    stem        = output_name if output_name else f"{video_file.stem}_tab"
+    output_dir  = BASE_DIR / "output" / "video"
+    output_path = output_dir / f"{stem}.mp4"
+
+    import pretty_midi
+    mid = pretty_midi.PrettyMIDI(str(midi_file))
+    midi_duration = mid.get_end_time()
+
+    console.print(Panel.fit(
+        f"[bold cyan]Renderizando:[/bold cyan] {video_file.name}  →  [green]{stem}.mp4[/green]\n"
+        f"scroll: {scroll_png.name}  |  "
+        f"rodapé={int(tab_height*100)}%  alpha={alpha}  |  música: {midi_duration:.1f}s",
+        title="music-and-tabs",
+    ))
+
+    from modules.video_processing.overlay import render as run_render
+
+    try:
+        result = run_render(
+            video_path=video_file,
+            scroll_png_path=scroll_png,
+            output_path=output_path,
+            midi_path=midi_file,
+            tab_height_ratio=tab_height,
+            alpha=alpha,
+            video_offset=offset,
+        )
+    except RuntimeError as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1)
+
+    size_mb = Path(result).stat().st_size / 1024 / 1024
+    table = Table(title="Vídeo Renderizado", show_header=True)
+    table.add_column("Campo", style="cyan")
+    table.add_column("Valor", style="green")
+    table.add_row("Arquivo", result)
+    table.add_row("Tamanho", f"{size_mb:.1f} MB")
+    console.print(table)
+
+
 if __name__ == "__main__":
     app()
 

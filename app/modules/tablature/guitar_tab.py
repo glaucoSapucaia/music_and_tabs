@@ -111,6 +111,66 @@ def _patch_mscz(mscz_input: Path, mscz_output: Path) -> None:
     mscz_output.write_bytes(buf.getvalue())
 
 
+def generate_scroll_png(
+    mscz_path: str | Path,
+    output_path: str | Path,
+    dpi: int = 96,
+    style_path: str | Path | None = None,
+    musescore_bin: str | None = None,
+) -> Path:
+    """
+    Exporta o .mscz como um PNG de rolo (linha única longa).
+
+    Usa um estilo de página extremamente larga para forçar todos os
+    compassos em uma única linha horizontal.
+
+    Args:
+        mscz_path: Arquivo .mscz da tablatura patchada
+        output_path: Caminho do PNG de saída
+        dpi: Resolução (padrão 96 — equilíbrio entre qualidade e tamanho)
+        style_path: Estilo .mss de rolo (padrão: config/tab_scroll_style.mss)
+        musescore_bin: Binário do MuseScore
+
+    Returns:
+        Path do PNG gerado
+    """
+    mscz_path   = Path(mscz_path)
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if style_path is None:
+        style_path = Path(__file__).parent.parent.parent / "config" / "tab_scroll_style.mss"
+
+    binary = musescore_bin or shutil.which("mscore4") or shutil.which("musescore4") or shutil.which("mscore")
+    if not binary:
+        raise RuntimeError("MuseScore não encontrado.")
+
+    logger.info(f"Gerando PNG de rolo: {mscz_path.name}")
+
+    result = subprocess.run(
+        [binary, "-S", str(style_path), "-r", str(dpi), "-o", str(output_path), str(mscz_path)],
+        capture_output=True, text=True,
+    )
+
+    # MuseScore adiciona sufixo -1 quando há apenas uma página
+    candidate = output_path.parent / (output_path.stem + "-1" + output_path.suffix)
+    if candidate.exists():
+        candidate.rename(output_path)
+
+    if not output_path.exists():
+        raise RuntimeError(f"MuseScore não gerou o PNG de rolo.\n{result.stdout}")
+
+    # Lê dimensões
+    import struct
+    with open(output_path, "rb") as f:
+        f.read(16)
+        w = struct.unpack(">I", f.read(4))[0]
+        h = struct.unpack(">I", f.read(4))[0]
+
+    logger.info(f"PNG de rolo: {w}×{h}px  ({w/h:.0f}:1)  →  {output_path}")
+    return output_path
+
+
 def generate_tab(
     midi_path: str | Path,
     output_dir: str | Path,
