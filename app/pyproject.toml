@@ -17,6 +17,7 @@ dependencies = [
     "rich>=13.7.0",
     "loguru>=0.7.2",
     "python-dotenv>=1.2.4",
+    "music21>=10.5.2",
 ]
 
 [project.scripts]
