@@ -258,5 +258,82 @@ def chords(
     console.print(preview)
 
 
+@app.command()
+def tablature(
+    midi_file: Path = typer.Argument(
+        ...,
+        help="Caminho para o arquivo MIDI (.mid)",
+        exists=True,
+        readable=True,
+    ),
+    output_name: str = typer.Option(
+        None, "--output-name", "-n",
+        help="Nome base dos arquivos de saída. Padrão: nome do MIDI.",
+    ),
+    formats: str = typer.Option(
+        "pdf,png,musicxml", "--formats",
+        help="Formatos separados por vírgula: pdf, png, musicxml",
+    ),
+    mode: str = typer.Option(
+        "tab", "--mode", "-m",
+        help="'tab' (tablatura de violão, padrão) ou 'score' (partitura padrão)",
+    ),
+) -> None:
+    """Gera tablatura ou partitura (PDF, PNG, MusicXML) a partir de um arquivo MIDI via MuseScore."""
+    settings = load_settings()
+    setup_logging(settings)
+
+    stem        = output_name if output_name else midi_file.stem
+    fmt_list    = [f.strip() for f in formats.split(",")]
+    output_dir  = BASE_DIR / settings["paths"]["output_tablatures"]
+
+    if mode not in ("tab", "score"):
+        console.print(f"[red]Mode inválido: '{mode}'. Use 'tab' ou 'score'.[/red]")
+        raise typer.Exit(1)
+
+    # No modo tab, musicxml não é um formato de saída final (é intermediário)
+    if mode == "tab":
+        fmt_list = [f for f in fmt_list if f in ("pdf", "png")]
+        if not fmt_list:
+            fmt_list = ["pdf", "png"]
+
+    console.print(Panel.fit(
+        f"[bold cyan]Gerando tablatura:[/bold cyan] {midi_file.name}  →  [green]{stem}[/green]\n"
+        f"mode={mode}  formatos={', '.join(fmt_list)}",
+        title="music-and-tabs",
+    ))
+
+    from modules.tablature.generator import generate
+
+    try:
+        result = generate(
+            midi_path=midi_file,
+            output_dir=output_dir,
+            output_stem=stem,
+            formats=fmt_list,
+            mode=mode,
+        )
+    except RuntimeError as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1)
+
+    table = Table(title="Resultado — Tablatura", show_header=True)
+    table.add_column("Formato", style="cyan")
+    table.add_column("Arquivo(s)", style="green")
+
+    if "pdf" in result:
+        table.add_row("PDF", result["pdf"])
+    if "musicxml" in result:
+        table.add_row("MusicXML", result["musicxml"])
+    if "png" in result:
+        pages = result["png"]
+        table.add_row("PNG", f"{len(pages)} página(s)")
+        for p in pages:
+            table.add_row("", p)
+
+    console.print(table)
+
+
 if __name__ == "__main__":
     app()
+
