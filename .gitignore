@@ -238,6 +238,7 @@ app/output/midi/*.mid
 app/output/notes/*.json
 app/output/tablatures/
 app/output/chords/
+app/output/video/*.mp4
 app/output/youtube/
 app/output/instagram/
 app/output/tiktok/

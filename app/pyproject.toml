@@ -18,6 +18,7 @@ dependencies = [
     "loguru>=0.7.2",
     "python-dotenv>=1.2.4",
     "music21>=10.5.2",
+    "ffmpeg-python>=0.2.0",
 ]
 
 [project.scripts]
