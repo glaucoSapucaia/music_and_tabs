@@ -275,11 +275,11 @@ class TestGenerateTab:
         named_midi.write_bytes(midi_file.read_bytes())
 
         def mock_run(cmd, **kwargs):
-            # Cria os arquivos esperados pelo generate_tab
-            out_path = Path(cmd[2])
-            out_path.write_bytes(b"\x00" * 10)
+            # O path de saída está sempre após "-o", não em cmd[2]
+            # (quando há "-r dpi", cmd[2] é o valor do DPI, não o path)
+            out_path = Path(cmd[cmd.index("-o") + 1])
+            out_path.parent.mkdir(parents=True, exist_ok=True)
             if str(out_path).endswith(".mscz"):
-                # Criar um mscz mínimo válido
                 buf = io.BytesIO()
                 with zipfile.ZipFile(buf, "w") as zf:
                     zf.writestr("score.mscx",
@@ -290,6 +290,8 @@ class TestGenerateTab:
                         '<frets>19</frets></StringData></Instrument>'
                         '</Part></Score></museScore>')
                 out_path.write_bytes(buf.getvalue())
+            else:
+                out_path.write_bytes(b"\x00" * 10)
             result = MagicMock()
             result.returncode = 0
             return result
@@ -311,18 +313,21 @@ class TestGenerateTab:
         output_dir = tmp_path / "novo_dir"
 
         def mock_run(cmd, **kwargs):
-            out_path = Path(cmd[2])
+            out_path = Path(cmd[cmd.index("-o") + 1])
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            buf = io.BytesIO()
-            with zipfile.ZipFile(buf, "w") as zf:
-                zf.writestr("score.mscx",
-                    '<?xml version="1.0"?><museScore><Score>'
-                    '<Staff id="1"><StaffType group="pitched">'
-                    '<name>stdNormal</name></StaffType></Staff>'
-                    '<Part><Instrument><StringData>'
-                    '<frets>19</frets></StringData></Instrument>'
-                    '</Part></Score></museScore>')
-            out_path.write_bytes(buf.getvalue())
+            if str(out_path).endswith(".mscz"):
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w") as zf:
+                    zf.writestr("score.mscx",
+                        '<?xml version="1.0"?><museScore><Score>'
+                        '<Staff id="1"><StaffType group="pitched">'
+                        '<name>stdNormal</name></StaffType></Staff>'
+                        '<Part><Instrument><StringData>'
+                        '<frets>19</frets></StringData></Instrument>'
+                        '</Part></Score></museScore>')
+                out_path.write_bytes(buf.getvalue())
+            else:
+                out_path.write_bytes(b"\x00" * 10)
             result = MagicMock()
             result.returncode = 0
             return result
