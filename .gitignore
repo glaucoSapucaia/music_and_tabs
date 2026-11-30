@@ -225,6 +225,9 @@ __marimo__/
 
 # ── music-and-tabs ───────────────────────────────────────────────────────────
 
+# Fixtures de teste (symlinks para arquivos de output — não versionar)
+app/tests/fixtures/
+
 # Arquivos de mídia (input/output — grandes demais para versionar)
 app/input/*.wav
 app/input/*.mp3
