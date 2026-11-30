@@ -185,31 +185,47 @@ def render(
     last_px_s     = int(last_note_px  * scale)
     px_per_sec_s  = px_per_sec * scale
 
-    # O crop vai de first_px_s (t=first_note_t) até last_px_s (t=last_note_t)
-    # Clampado para não ultrapassar os limites do PNG redimensionado
+    # max_crop: posição máxima do crop (tab para de rolar quando crop_x = max_crop)
+    # Usado como teto do crop E como ponto de disparo do cursor.
+    # Nota: max_crop pode ser < last_px_s quando o PNG é mais largo que o vídeo,
+    # mas a última nota está dentro da área visível — isso é exatamente o caso aqui.
+    # Usar last_px_s como teto causaria: tab para (crop = max_crop) mas cursor só
+    # começa a avançar 18s depois (quando note_x cruza last_px_s). Bug corrigido.
     max_crop = max(0, scaled_w - vid_w)
+    scroll_ceil = max_crop  # teto unificado: mesmo valor para crop e cursor
 
     t_base = f"(t-{video_offset:.4f})" if video_offset > 0 else "t"
 
-    # Fórmula do crop:
-    #   posição = first_px_s + px_per_sec_s * (t - first_note_t)
-    #   antes de first_note_t → trava em first_px_s
-    #   depois de last_note_t  → trava em last_px_s (via min)
+    # crop_x: segue a nota de first_px_s até scroll_ceil, depois trava.
     crop_x = (
         f"\\'min(max({first_px_s}\\, "
         f"{first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))\\, "
-        f"{last_px_s})\\'"
+        f"{scroll_ceil})\\'"
     )
-
-    cursor_x = 8
 
     logger.info(
         f"Layout: {vid_w}×{vid_h}+{tab_h}={vid_w}×{total_h}  |  "
         f"Rolo: {png_w}×{png_h}→{scaled_w}×{tab_h}  |  "
-        f"Scroll: {first_px_s}→{last_px_s}px @ {px_per_sec_s:.1f}px/s"
+        f"Scroll: {first_px_s}→{scroll_ceil}px @ {px_per_sec_s:.1f}px/s"
     )
 
-    alpha_val = round(alpha, 3)
+    alpha_val  = round(alpha, 3)
+    cursor_max = vid_w - cursor_width - 4
+
+    # Cursor dinâmico via overlay (overlay avalia 't' por frame; drawbox não).
+    #
+    # Lógica em duas fases:
+    #   note_x(t)  = first_px_s + px_per_sec_s * (t - first_note_t)  [sem clamp]
+    #   crop_x(t)  = clamp(note_x, first_px_s, scroll_ceil)          [igual ao crop]
+    #   cursor_x   = clamp(note_x - crop_x, 0, cursor_max)
+    #     → Fase scroll (note_x < scroll_ceil): crop acompanha → cursor ≈ 0 (esquerda)
+    #     → Fase final  (note_x ≥ scroll_ceil): crop trava     → cursor avança
+    #
+    # scroll_ceil = max_crop: o cursor começa a avançar exatamente quando
+    # a tab para de rolar visualmente — não quando a última nota é atingida.
+    note_x     = f"({first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))"
+    crop_x_dyn = f"min(max({first_px_s}, {note_x}), {scroll_ceil})"
+    cursor_x_expr = f"min(max(0, {note_x}-({crop_x_dyn})), {cursor_max})"
 
     filter_complex = (
         f"[0:v]pad={vid_w}:{total_h}:0:0:color={DEFAULT_BG_COLOR}[padded];"
@@ -217,9 +233,9 @@ def render(
         f"[scaled]crop={vid_w}:{tab_h}:{crop_x}:0[cropped];"
         f"[cropped]format=rgba,colorchannelmixer=aa={alpha_val}[tab_alpha];"
         f"[padded][tab_alpha]overlay=0:{vid_h}[with_tab];"
-        f"[with_tab]drawbox="
-        f"x={cursor_x}:y={vid_h}:w={cursor_width}:h={tab_h}:"
-        f"color={cursor_color}@0.95:t=fill"
+        # Cursor: retângulo colorido posicionado via overlay (avalia t por frame).
+        f"color={cursor_color}@0.95:size={cursor_width}x{tab_h}:rate=1[cur];"
+        f"[with_tab][cur]overlay=x='{cursor_x_expr}':y={vid_h}"
         f"[final]"
     )
 
