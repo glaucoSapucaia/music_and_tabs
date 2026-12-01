@@ -41,5 +41,26 @@
     "level": "INFO",
     "rotation": "10 MB",
     "retention": "30 days"
+  },
+  "youtube": {
+    "default_privacy": "private",
+    "category": "music",
+    "notify_subscribers": false,
+    "metadata_defaults": {
+      "title_template": "{name} — Tablatura com Scroll | Violão",
+      "description_template": "Vídeo gerado automaticamente com tablatura scrolling sincronizada.\n\n🎸 Música: {name}\n\nPipeline de produção audiovisual com transcrição musical automática.\nGitHub: https://github.com/glauc/music_and_tabs\n\n#tablatura #violão #guitartab #musicautomation",
+      "base_tags": [
+        "tablatura",
+        "violão",
+        "guitar tab",
+        "tab",
+        "guitar",
+        "music",
+        "scroll tab",
+        "transcrição musical",
+        "music automation",
+        "guitarra"
+      ]
+    }
   }
 }

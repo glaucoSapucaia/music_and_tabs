@@ -260,3 +260,9 @@ app/config/secrets.json
 app/config/*.credentials.json
 *.token
 *.key
+
+# YouTube OAuth2 — nunca versionar
+app/config/youtube_client_secret*.json
+app/config/youtube_token*.json
+app/config/*_secret*.json
+app/config/*_token*.json

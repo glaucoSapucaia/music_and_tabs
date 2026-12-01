@@ -9,6 +9,7 @@ Uso:
 import json
 import sys
 from pathlib import Path
+from typing import Optional
 
 import typer
 from dotenv import load_dotenv
@@ -400,6 +401,117 @@ def render(
     table.add_column("Valor", style="green")
     table.add_row("Arquivo", result)
     table.add_row("Tamanho", f"{size_mb:.1f} MB")
+    console.print(table)
+
+
+@app.command()
+def publish(
+    video_file: Path = typer.Argument(
+        ..., help="Vídeo a publicar (.mp4)", exists=True, readable=True,
+    ),
+    title: Optional[str] = typer.Option(
+        None, "--title", "-t",
+        help="Título do vídeo (max 100 chars). Padrão: derivado do nome do arquivo.",
+    ),
+    description: Optional[str] = typer.Option(
+        None, "--description", "-d",
+        help="Descrição do vídeo (max 5000 chars). Padrão: template do settings.json.",
+    ),
+    tags_str: Optional[str] = typer.Option(
+        None, "--tags",
+        help="Tags separadas por vírgula. Ex: 'violão,tab,música'. Padrão: automático.",
+    ),
+    privacy: str = typer.Option(
+        None, "--privacy", "-p",
+        help="Visibilidade: 'private' (padrão), 'unlisted' ou 'public'.",
+    ),
+    category: Optional[str] = typer.Option(
+        None, "--category", "-c",
+        help="Categoria: 'music', 'education', 'entertainment', etc. Padrão do settings.json.",
+    ),
+    client_secret: Optional[Path] = typer.Option(
+        None, "--client-secret",
+        help="Arquivo JSON de credenciais OAuth2 (Google Cloud Console). "
+             "Padrão: variável de ambiente YOUTUBE_CLIENT_SECRET.",
+    ),
+    notify: bool = typer.Option(
+        False, "--notify",
+        help="Notifica inscritos do canal após publicação.",
+    ),
+) -> None:
+    """Publica um vídeo no YouTube via YouTube Data API v3.
+
+    Na primeira execução, abre o navegador para autorizar o acesso à conta Google.
+    O token é salvo localmente para reutilização nas próximas execuções.
+
+    Exemplo:
+        uv run main.py publish output/video/conversa_scroll.mp4
+        uv run main.py publish output/video/conversa_scroll.mp4 --privacy unlisted
+        uv run main.py publish output/video/conversa_scroll.mp4 --title "Minha Música"
+    """
+    settings = load_settings()
+    setup_logging(settings)
+
+    from modules.metadata.generator import generate as gen_metadata
+    from modules.publishing.youtube import upload
+
+    yt_cfg: dict = settings.get("youtube", {})
+
+    # Resolve valores com prioridade: CLI > settings.json > default
+    final_privacy = privacy or yt_cfg.get("default_privacy", "private")
+    final_category = category or yt_cfg.get("category", "music")
+    tags_list = [t.strip() for t in tags_str.split(",")] if tags_str else None
+
+    # Gera metadados (parâmetros explícitos sobrepõem derivação automática)
+    metadata = gen_metadata(
+        video_path=video_file,
+        title=title,
+        description=description,
+        tags=tags_list,
+        settings=settings,
+    )
+
+    # CLI override de privacy/category após gen_metadata
+    metadata["privacy"] = final_privacy
+    metadata["category"] = final_category
+
+    console.print(Panel.fit(
+        f"[bold cyan]Publicando no YouTube:[/bold cyan] {video_file.name}\n"
+        f"título: [green]{metadata['title']}[/green]\n"
+        f"privacy=[bold]{metadata['privacy']}[/bold]  "
+        f"category={metadata['category']}  "
+        f"tags={len(metadata['tags'])} tags",
+        title="music-and-tabs",
+    ))
+
+    try:
+        result = upload(
+            video_path=video_file,
+            title=metadata["title"],
+            description=metadata["description"],
+            tags=metadata["tags"],
+            category=metadata["category"],
+            privacy=metadata["privacy"],
+            client_secret_file=client_secret,
+            notify_subscribers=notify,
+        )
+    except FileNotFoundError as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1)
+    except ValueError as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1)
+    except RuntimeError as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1)
+
+    table = Table(title="Vídeo Publicado no YouTube", show_header=True)
+    table.add_column("Campo", style="cyan")
+    table.add_column("Valor", style="green")
+    table.add_row("Video ID", result["video_id"])
+    table.add_row("URL", result["video_url"])
+    table.add_row("Título", result["title"])
+    table.add_row("Privacidade", result["privacy"])
     console.print(table)
 
 

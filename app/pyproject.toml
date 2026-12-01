@@ -19,6 +19,9 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "music21>=10.5.2",
     "ffmpeg-python>=0.2.0",
+    "google-api-python-client>=2.100.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-auth-oauthlib>=1.0.0",
 ]
 
 [project.scripts]
