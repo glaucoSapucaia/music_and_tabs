@@ -353,7 +353,7 @@ def tablature(
 @app.command()
 def render(
     video_file: Path = typer.Argument(
-        ..., help="Vídeo de entrada (.mp4)", exists=True, readable=True,
+        ..., help="Vídeo de entrada (.MTS/.mp4)", exists=True, readable=True,
     ),
     midi_file: Path = typer.Argument(
         ..., help="MIDI de referência para sincronização (.mid)", exists=True, readable=True,
@@ -361,9 +361,15 @@ def render(
     scroll_png: Path = typer.Argument(
         ..., help="PNG de rolo da tablatura (linha única longa)", exists=True, readable=True,
     ),
+    audio_file: Optional[Path] = typer.Option(
+        None, "--audio", "-a",
+        help="Áudio externo (.wav/.mp3) para detecção automática de offset. "
+             "Se não fornecido e --offset=0, o offset é zero.",
+        exists=True, readable=True,
+    ),
     output_name: str = typer.Option(
         None, "--output-name", "-n",
-        help="Nome do arquivo de saída (sem extensão). Padrão: <video>_tab.",
+        help="Nome do arquivo de saída (sem extensão). Padrão: <video>_scroll.",
     ),
     tab_height: float = typer.Option(
         0.22, "--tab-height", help="Fração da altura total para o rodapé (0.1–0.4)",
@@ -372,16 +378,48 @@ def render(
         0.88, "--alpha", help="Opacidade da tablatura (0=transparente, 1=opaco)",
     ),
     offset: float = typer.Option(
-        0.0, "--offset", help="Offset em segundos se o vídeo começar antes da música",
+        None, "--offset",
+        help="Offset manual em segundos (sobrepõe detecção automática).",
+    ),
+    fast: bool = typer.Option(
+        False, "--fast",
+        help="Render rápido para validação: 50% resolução, CRF 35, ultrafast. ~5x mais rápido.",
     ),
 ) -> None:
-    """Renderiza vídeo com scroll contínuo da tablatura no rodapé."""
+    """Renderiza vídeo com scroll contínuo da tablatura no rodapé.
+
+    Se --audio for fornecido, detecta o offset automaticamente via cross-correlation
+    entre o áudio externo e a trilha do vídeo.
+    Use --offset para forçar um valor específico e pular a detecção.
+    Use --fast para render rápido durante validação visual.
+    """
     settings = load_settings()
     setup_logging(settings)
 
-    stem        = output_name if output_name else f"{video_file.stem}_tab"
+    stem        = output_name if output_name else f"{video_file.stem}_scroll"
     output_dir  = BASE_DIR / "output" / "video"
     output_path = output_dir / f"{stem}.mp4"
+
+    # ── Resolve offset ────────────────────────────────────────────────────────
+    final_offset: float
+
+    if offset is not None:
+        # Valor explícito tem prioridade absoluta
+        final_offset = offset
+        offset_source = f"manual ({offset:.3f}s)"
+    elif audio_file is not None:
+        # Detecta automaticamente via cross-correlation
+        from modules.video_processing.sync import detect_offset
+        console.print(f"[cyan]Detectando offset:[/cyan] comparando '{audio_file.name}' com '{video_file.name}'...")
+        try:
+            final_offset = detect_offset(audio_file, video_file)
+        except Exception as e:
+            console.print(f"[red]Falha na detecção de offset: {e}[/red]")
+            raise typer.Exit(1)
+        offset_source = f"automático ({final_offset:.3f}s)"
+    else:
+        final_offset = 0.0
+        offset_source = "nenhum (0.0s)"
 
     import pretty_midi
     mid = pretty_midi.PrettyMIDI(str(midi_file))
@@ -390,7 +428,9 @@ def render(
     console.print(Panel.fit(
         f"[bold cyan]Renderizando:[/bold cyan] {video_file.name}  →  [green]{stem}.mp4[/green]\n"
         f"scroll: {scroll_png.name}  |  "
-        f"rodapé={int(tab_height*100)}%  alpha={alpha}  |  música: {midi_duration:.1f}s",
+        f"rodapé={int(tab_height*100)}%  alpha={alpha}  |  "
+        f"música: {midi_duration:.1f}s  |  offset: {offset_source}"
+        + ("  |  [yellow]FAST MODE[/yellow]" if fast else ""),
         title="music-and-tabs",
     ))
 
@@ -404,7 +444,9 @@ def render(
             midi_path=midi_file,
             tab_height_ratio=tab_height,
             alpha=alpha,
-            video_offset=offset,
+            video_offset=final_offset,
+            audio_path=audio_file,
+            fast=fast,
         )
     except RuntimeError as e:
         console.print(f"[red]{e}[/red]")
@@ -416,6 +458,7 @@ def render(
     table.add_column("Valor", style="green")
     table.add_row("Arquivo", result)
     table.add_row("Tamanho", f"{size_mb:.1f} MB")
+    table.add_row("Offset usado", offset_source)
     console.print(table)
 
 
