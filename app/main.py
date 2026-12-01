@@ -292,11 +292,10 @@ def tablature(
         console.print(f"[red]Mode inválido: '{mode}'. Use 'tab' ou 'score'.[/red]")
         raise typer.Exit(1)
 
-    # No modo tab, musicxml não é um formato de saída final (é intermediário)
+    # No modo tab, musicxml não é formato de saída final e PNGs paginados
+    # não são usados — só o scroll PNG gerado a seguir importa
     if mode == "tab":
-        fmt_list = [f for f in fmt_list if f in ("pdf", "png")]
-        if not fmt_list:
-            fmt_list = ["pdf", "png"]
+        fmt_list = ["pdf"]  # PNG paginado removido; scroll gerado separadamente
 
     console.print(Panel.fit(
         f"[bold cyan]Gerando tablatura:[/bold cyan] {midi_file.name}  →  [green]{stem}[/green]\n"
@@ -318,6 +317,20 @@ def tablature(
         console.print(f"[red]{e}[/red]")
         raise typer.Exit(1)
 
+    # No modo tab, gera automaticamente o PNG de rolo para o comando render
+    if mode == "tab" and "mscz_tab" in result:
+        from modules.tablature.guitar_tab import generate_scroll_png
+
+        scroll_path = output_dir / f"{stem}_scroll.png"
+        try:
+            generate_scroll_png(
+                mscz_path=result["mscz_tab"],
+                output_path=scroll_path,
+            )
+            result["scroll_png"] = str(scroll_path)
+        except RuntimeError as e:
+            console.print(f"[yellow]Aviso: PNG de rolo não gerado: {e}[/yellow]")
+
     table = Table(title="Resultado — Tablatura", show_header=True)
     table.add_column("Formato", style="cyan")
     table.add_column("Arquivo(s)", style="green")
@@ -326,11 +339,13 @@ def tablature(
         table.add_row("PDF", result["pdf"])
     if "musicxml" in result:
         table.add_row("MusicXML", result["musicxml"])
-    if "png" in result:
+    if "png" in result and mode != "tab":
         pages = result["png"]
         table.add_row("PNG", f"{len(pages)} página(s)")
         for p in pages:
             table.add_row("", p)
+    if "scroll_png" in result:
+        table.add_row("PNG Rolo", result["scroll_png"])
 
     console.print(table)
 

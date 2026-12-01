@@ -230,6 +230,7 @@ app/tests/fixtures/
 
 # Arquivos de mídia (input/output — grandes demais para versionar)
 app/input/*.wav
+app/input/*.MTS
 app/input/*.mp3
 app/input/*.mp4
 app/input/*.mov
