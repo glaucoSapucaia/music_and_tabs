@@ -56,8 +56,9 @@ VIDEO_OUT   := output/video/$(STEM)_scroll.mp4
 ENGINE      ?= muscriptor   # muscriptor | basic-pitch
 TAB_HEIGHT  ?= 0.22
 ALPHA       ?= 0.88
-OFFSET      ?= 0.0
+OFFSET      ?=              # vazio = detecção automática
 PRIVACY     ?= private      # private | unlisted | public
+FAST        ?=              # vazio = qualidade final; qualquer valor = modo rápido
 
 # =============================================================================
 # Alvos principais
@@ -99,10 +100,12 @@ render: $(TAB_PNG) $(VIDEO_OUT)
 $(VIDEO_OUT): $(VIDEO) $(MIDI) $(TAB_PNG)
 	@echo "▶  [3/4] Renderizando vídeo → $(VIDEO_OUT)"
 	$(UV) main.py render $(VIDEO) $(MIDI) $(TAB_PNG) \
+		--audio $(AUDIO) \
 		--output-name $(STEM)_scroll \
 		--tab-height $(TAB_HEIGHT) \
 		--alpha $(ALPHA) \
-		--offset $(OFFSET)
+		$(if $(OFFSET),--offset $(OFFSET),) \
+		$(if $(FAST),--fast,)
 
 ## publish: faz o deploy no YouTube
 publish: $(VIDEO_OUT)

@@ -84,24 +84,30 @@ def _make_minimal_midi(tmp_path: Path, filename: str = "test.mid") -> Path:
 def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,
                       filename: str = "scroll.png") -> Path:
     """
-    Gera um PNG sintético simulando um scroll de tablatura:
-    fundo branco com pixels escuros em ~x=50 e ~x=350 (simulando notas).
+    Gera um PNG sintético simulando um scroll de tablatura realista:
+      - fundo branco
+      - bloco denso de letras "TAB" em x=10..17 (colunas inteiras escuras,
+        como as letras empilhadas de um cabeçalho de tablatura)
+      - notas musicais FINAS em x=48..55 e x=348..355 (apenas ~6px de altura,
+        no meio da pauta — densidade vertical baixa)
     Usa apenas stdlib — sem Pillow/numpy.
     """
     import zlib
 
-    def pack_pixel(r, g, b):
-        return bytes([r, g, b])
+    TAB_X      = range(10, 18)    # bloco denso (letras TAB)
+    NOTE_XS    = (range(48, 56), range(348, 356))   # notas finas
+    NOTE_ROWS  = range(28, 34)    # 6px de altura no meio da pauta
 
     rows = []
     for y in range(height):
         row = []
         for x in range(width):
-            # Pixels escuros em duas colunas (simulam notas)
-            if x in range(48, 56) or x in range(348, 356):
-                row.extend([10, 10, 10])  # quase preto
+            if x in TAB_X:
+                row.extend([10, 10, 10])          # letra TAB: coluna densa
+            elif any(x in rng for rng in NOTE_XS) and y in NOTE_ROWS:
+                row.extend([10, 10, 10])          # nota: poucos px escuros
             else:
-                row.extend([255, 255, 255])  # branco
+                row.extend([255, 255, 255])       # branco
         # PNG row: filtro 0 (None) + pixels RGB
         rows.append(b"\x00" + bytes(row))
 

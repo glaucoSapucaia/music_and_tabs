@@ -75,14 +75,53 @@ def calibrate_scroll(
     arr = np.array(img)
     h, w = arr.shape
 
-    # Primeira nota no PNG (esquerda → direita)
+    # ── Detecta fim do bloco TAB (letras T/A/B à esquerda das cordas) ────────
+    # As letras T/A/B formam o cluster de maior densidade vertical no início
+    # do PNG. Tudo à esquerda desse cluster são textos de instrumento que não
+    # devem ser confundidos com notas musicais.
+    TAB_DENSE_THRESHOLD = 15   # px escuros por coluna → claramente letra TAB
+    NOTE_THRESHOLD      = 3    # px escuros por coluna → nota musical
+    # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas
+    # Nunca varre além da largura real do PNG (fixtures de teste são estreitas)
+    search_limit = min(500, w)   # px: o bloco TAB nunca passa disso
+
+    tab_block_start = None
+    tab_block_end = 0
+    for x in range(search_limit):
+        if np.sum(arr[:, x] < 50) >= TAB_DENSE_THRESHOLD:
+            tab_block_end = x
+            if tab_block_start is None:
+                tab_block_start = x
+
+    if tab_block_start is None:
+        tab_block_start = 0
+
+    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo.
+    # Se o PNG não tem bloco TAB denso (fixture sintética), o centro é 0
+    # e a primeira nota assume o papel da âncora.
+    tab_center_px = (tab_block_start + tab_block_end) // 2
+
+    logger.debug(
+        f"Bloco TAB: x={tab_block_start}..{tab_block_end}px "
+        f"(centro {tab_center_px}px)"
+    )
+
+    # ── Primeira nota: primeira coluna com dark >= NOTE_THRESHOLD após um gap ──
+    # Após o bloco TAB há resíduos das letras (dark=3..11, com linhas de corda
+    # dark=1..2 intercaladas). O separador real entre resíduos e notas é uma
+    # sequência de colunas com dark=0 (completamente vazias — sem nem as cordas).
+    # Aguarda dark=0 e então pega a próxima coluna com dark >= NOTE_THRESHOLD.
     first_note_px = None
-    for x in range(w):
-        if np.sum(arr[:, x] < 50) >= 3:
+    gap_started = False
+    for x in range(tab_block_end + 1, w):
+        dark = np.sum(arr[:, x] < 50)
+        if dark == 0:
+            gap_started = True
+        elif gap_started and dark >= NOTE_THRESHOLD:
             first_note_px = x
             break
 
-    # Última nota no PNG (direita → esquerda)
+    # ── Última nota no PNG (direita → esquerda) ───────────────────────────────
     last_note_px = None
     for x in range(w - 1, 0, -1):
         if np.sum(arr[:, x] < 50) >= 3:
@@ -116,6 +155,7 @@ def calibrate_scroll(
         "first_note_time": first_note_time,
         "last_note_time":  last_note_time,
         "px_per_sec":      px_per_sec,
+        "tab_center_px":   tab_center_px,
         "png_width":       w,
         "png_height":      h,
         "midi_duration":   midi_duration,
@@ -123,11 +163,60 @@ def calibrate_scroll(
 
     logger.info(
         f"Calibração: "
+        f"TAB centro x={tab_center_px}px  |  "
         f"1ª nota x={first_note_px}px@{first_note_time:.3f}s  |  "
         f"última x={last_note_px}px@{last_note_time:.3f}s  |  "
         f"escala {px_per_sec:.2f}px/s"
     )
     return result
+
+
+def prepare_audio(
+    audio_path: str | Path,
+    video_offset: float,
+    output_path: str | Path,
+) -> Path:
+    """
+    Pré-processa o áudio externo para usar no render:
+      1. Converte WAV → AAC
+      2. Aplica delay = video_offset (instante no vídeo onde a música começa)
+         para alinhar com a trilha visual
+
+    Resultado: arquivo AAC pronto para ser mapeado diretamente no render,
+    sem nenhum filter no áudio durante a etapa de vídeo.
+
+    Args:
+        audio_path:   Arquivo de áudio externo (.wav/.mp3)
+        video_offset: Offset em segundos detectado por sync.detect_offset
+        output_path:  Caminho do arquivo AAC de saída
+
+    Returns:
+        Path do arquivo AAC gerado
+    """
+    audio_path  = Path(audio_path)
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    delay_ms = int(video_offset * 1000)
+    logger.info(f"Preparando áudio: delay={video_offset:.3f}s → {output_path.name}")
+
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(audio_path),
+        "-af", f"adelay={delay_ms}|{delay_ms}",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        str(output_path),
+    ]
+
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"ffmpeg falhou ao preparar áudio:\n{result.stderr[-2000:]}"
+        )
+
+    logger.info(f"Áudio pronto: {output_path}")
+    return output_path
 
 
 def render(
@@ -141,10 +230,24 @@ def render(
     cursor_width:     int   = DEFAULT_CURSOR_WIDTH,
     crf:              int   = DEFAULT_OUTPUT_CRF,
     video_offset:     float = 0.0,
+    audio_path:       str | Path | None = None,
+    fast:             bool  = False,
 ) -> str:
     """
     Renderiza o vídeo com scroll contínuo da tablatura no rodapé.
     Sincronização calibrada por duas âncoras (primeira e última nota).
+
+    Se audio_path for fornecido:
+      - Chama prepare_audio() para converter e alinhar o WAV com o vídeo
+      - Usa o AAC resultante como trilha de áudio do MP4 final
+      - O filter_complex fica exclusivamente com filtros de vídeo
+
+    Args:
+        audio_path:   Áudio externo (.wav) para usar no vídeo final.
+                      Se None, usa a trilha de áudio do vídeo original.
+        video_offset: Offset detectado por sync.detect_offset — usado tanto para
+                      sincronizar o scroll da tab quanto para alinhar o áudio externo.
+        fast:         CRF 35 + ultrafast + 50% resolução para validação rápida.
     """
     video_path      = Path(video_path)
     scroll_png_path = Path(scroll_png_path)
@@ -156,109 +259,143 @@ def render(
         if not p.exists():
             raise FileNotFoundError(f"Arquivo não encontrado: {p}")
 
+    # ── Passo 1: pré-processa áudio (separado do render de vídeo) ────────────
+    prepared_audio: Path | None = None
+    if audio_path is not None:
+        audio_path = Path(audio_path)
+        if not audio_path.exists():
+            raise FileNotFoundError(f"Áudio não encontrado: {audio_path}")
+        prepared_audio = output_path.parent / f"_audio_tmp_{output_path.stem}.aac"
+        prepare_audio(audio_path, video_offset, prepared_audio)
+
+    # ── Passo 2: render de vídeo ─────────────────────────────────────────────
+    if fast:
+        crf = 35
+        encode_preset = "ultrafast"
+        scale_factor  = 0.5
+        logger.info("Modo --fast ativado: CRF=35, ultrafast, escala 50%")
+    else:
+        encode_preset = "fast"
+        scale_factor  = 1.0
+
     logger.info(f"Renderizando: {video_path.name}")
 
-    # Layout
     info  = _get_video_info(video_path)
-    vid_w = info["width"]
-    vid_h = info["height"]
+    vid_w = int(info["width"]  * scale_factor)
+    vid_h = int(info["height"] * scale_factor)
+    vid_w += vid_w % 2
+    vid_h += vid_h % 2
 
     tab_h   = int(vid_h * tab_height_ratio)
     total_h = vid_h + tab_h
     if total_h % 2 != 0:
         total_h += 1
 
-    # Calibração por duas âncoras
     cal = calibrate_scroll(scroll_png_path, midi_path)
-    png_w          = cal["png_width"]
-    png_h          = cal["png_height"]
-    first_note_px  = cal["first_note_px"]
-    last_note_px   = cal["last_note_px"]
-    first_note_t   = cal["first_note_time"]
-    last_note_t    = cal["last_note_time"]
-    px_per_sec     = cal["px_per_sec"]
+    png_w         = cal["png_width"]
+    png_h         = cal["png_height"]
+    first_note_px = cal["first_note_px"]
+    first_note_t  = cal["first_note_time"]
+    px_per_sec    = cal["px_per_sec"]
+    # Fallback: sem bloco TAB detectado, o cursor inicia no meio do caminho
+    # entre a borda esquerda e a 1ª nota.
+    tab_center_px = cal.get("tab_center_px", max(0, first_note_px // 2))
 
-    # Fator de escala do redimensionamento do PNG para tab_h
-    scale = tab_h / png_h
-    scaled_w      = int(png_w    * scale)
-    first_px_s    = int(first_note_px * scale)
-    last_px_s     = int(last_note_px  * scale)
-    px_per_sec_s  = px_per_sec * scale
+    scale        = tab_h / png_h
+    scaled_w     = int(png_w * scale)
+    first_px_s   = int(first_note_px * scale)
+    px_per_sec_s = px_per_sec * scale
+    tab_center_s = int(tab_center_px * scale)
 
-    # max_crop: posição máxima do crop (tab para de rolar quando crop_x = max_crop)
-    # Usado como teto do crop E como ponto de disparo do cursor.
-    # Nota: max_crop pode ser < last_px_s quando o PNG é mais largo que o vídeo,
-    # mas a última nota está dentro da área visível — isso é exatamente o caso aqui.
-    # Usar last_px_s como teto causaria: tab para (crop = max_crop) mas cursor só
-    # começa a avançar 18s depois (quando note_x cruza last_px_s). Bug corrigido.
-    max_crop = max(0, scaled_w - vid_w)
-    scroll_ceil = max_crop  # teto unificado: mesmo valor para crop e cursor
+    max_crop    = max(0, scaled_w - vid_w)
+    scroll_ceil = max_crop
 
     t_base = f"(t-{video_offset:.4f})" if video_offset > 0 else "t"
 
-    # crop_x: segue a nota de first_px_s até scroll_ceil, depois trava.
+    # Scroll começa em 0 (mostra o cabeçalho) e avança a partir da primeira nota.
+    # Antes de first_note_t o crop fica parado em 0; depois rola com as notas.
+    # Âncora: lead_px = distância do centro do TAB até a 1ª nota, de modo que
+    # a 1ª nota fique exatamente sob o cursor (que inicia sobre o TAB).
+    lead_px = first_px_s - tab_center_s
     crop_x = (
-        f"\\'min(max({first_px_s}\\, "
-        f"{first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))\\, "
+        f"\\'min(max(0\\, "
+        f"{lead_px}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))\\, "
         f"{scroll_ceil})\\'"
     )
 
     logger.info(
         f"Layout: {vid_w}×{vid_h}+{tab_h}={vid_w}×{total_h}  |  "
         f"Rolo: {png_w}×{png_h}→{scaled_w}×{tab_h}  |  "
-        f"Scroll: {first_px_s}→{scroll_ceil}px @ {px_per_sec_s:.1f}px/s"
+        f"Scroll: 0→{scroll_ceil}px @ {px_per_sec_s:.1f}px/s  |  "
+        f"1ª nota em x={first_px_s}px @ t={first_note_t:.3f}s"
     )
 
     alpha_val  = round(alpha, 3)
     cursor_max = vid_w - cursor_width - 4
 
-    # Cursor dinâmico via overlay (overlay avalia 't' por frame; drawbox não).
-    #
-    # Lógica em duas fases:
-    #   note_x(t)  = first_px_s + px_per_sec_s * (t - first_note_t)  [sem clamp]
-    #   crop_x(t)  = clamp(note_x, first_px_s, scroll_ceil)          [igual ao crop]
-    #   cursor_x   = clamp(note_x - crop_x, 0, cursor_max)
-    #     → Fase scroll (note_x < scroll_ceil): crop acompanha → cursor ≈ 0 (esquerda)
-    #     → Fase final  (note_x ≥ scroll_ceil): crop trava     → cursor avança
-    #
-    # scroll_ceil = max_crop: o cursor começa a avançar exatamente quando
-    # a tab para de rolar visualmente — não quando a última nota é atingida.
+    # Posição absoluta da nota no PNG escalado (pode ser negativa antes da música)
     note_x     = f"({first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))"
-    crop_x_dyn = f"min(max({first_px_s}, {note_x}), {scroll_ceil})"
-    cursor_x_expr = f"min(max(0, {note_x}-({crop_x_dyn})), {cursor_max})"
+    # Crop dinâmico: igual ao crop_x mas sem as aspas escapadas (para aritmética interna)
+    crop_x_dyn = f"min(max(0, {lead_px}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f})), {scroll_ceil})"
+    # Cursor: nota corrente relativa ao crop, mas nunca à esquerda do centro do
+    # TAB (onde ele inicia). Como o crop é ancorado com lead_px, enquanto a
+    # faixa rola a nota corrente fica sempre sob o cursor em x=tab_center_s —
+    # sem salto, sem transição, o cursor simplesmente acompanha a rolagem.
+    # Quando o crop atinge o teto (fim da faixa), o cursor segue avançando
+    # para a direita até o fim da imagem.
+    cursor_x_expr = f"min(max({note_x}-({crop_x_dyn}), {tab_center_s}), {cursor_max})"
 
+    # filter_complex: apenas vídeo — sem nenhum filtro de áudio
     filter_complex = (
-        f"[0:v]pad={vid_w}:{total_h}:0:0:color={DEFAULT_BG_COLOR}[padded];"
+        (f"[0:v]scale={vid_w}:{vid_h}[vid_scaled];[vid_scaled]" if fast else "[0:v]")
+        + f"pad={vid_w}:{total_h}:0:0:color={DEFAULT_BG_COLOR}[padded];"
         f"[1:v]scale={scaled_w}:{tab_h}[scaled];"
         f"[scaled]crop={vid_w}:{tab_h}:{crop_x}:0[cropped];"
         f"[cropped]format=rgba,colorchannelmixer=aa={alpha_val}[tab_alpha];"
         f"[padded][tab_alpha]overlay=0:{vid_h}[with_tab];"
-        # Cursor: retângulo colorido posicionado via overlay (avalia t por frame).
         f"color={cursor_color}@0.95:size={cursor_width}x{tab_h}:rate=1[cur];"
-        f"[with_tab][cur]overlay=x='{cursor_x_expr}':y={vid_h}"
-        f"[final]"
+        f"[with_tab][cur]overlay=x='{cursor_x_expr}':y={vid_h}[final]"
     )
 
+    # Inputs: vídeo (0) + PNG (1) + áudio preparado (2, se houver)
     cmd = [
         "ffmpeg", "-y",
         "-i", str(video_path),
         "-loop", "1", "-i", str(scroll_png_path),
+    ]
+
+    if prepared_audio is not None:
+        cmd += ["-i", str(prepared_audio)]
+        audio_map   = "2:a"
+        audio_codec = "copy"   # já é AAC — copia direto, sem recodificar
+        audio_extra = []
+    else:
+        audio_map   = "0:a"
+        audio_codec = "copy"
+        audio_extra = []
+
+    cmd += [
         "-filter_complex", filter_complex,
         "-map", "[final]",
-        "-map", "0:a",
+        "-map", audio_map,
         "-c:v", "libx264",
         "-crf", str(crf),
-        "-preset", "fast",
-        "-c:a", "copy",
+        "-preset", encode_preset,
+        "-c:a", audio_codec,
+        *audio_extra,
         "-shortest",
         "-movflags", "+faststart",
         str(output_path),
     ]
 
-    logger.info("Executando FFmpeg...")
+    logger.info("Executando FFmpeg (vídeo)...")
     logger.debug("Cmd: " + " ".join(cmd))
 
     result = subprocess.run(cmd, capture_output=True, text=True)
+
+    # Remove AAC temporário
+    if prepared_audio and prepared_audio.exists():
+        prepared_audio.unlink()
 
     if result.returncode != 0:
         logger.error(f"FFmpeg stderr:\n{result.stderr[-3000:]}")
