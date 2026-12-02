@@ -82,11 +82,12 @@ def calibrate_scroll(
     TAB_DENSE_THRESHOLD = 15   # px escuros por coluna → claramente letra TAB
     NOTE_THRESHOLD      = 3    # px escuros por coluna → nota musical
     # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas
-    SEARCH_LIMIT        = 500  # px: o bloco TAB nunca passa disso
+    # Nunca varre além da largura real do PNG (fixtures de teste são estreitas)
+    search_limit = min(500, w)   # px: o bloco TAB nunca passa disso
 
     tab_block_start = None
     tab_block_end = 0
-    for x in range(SEARCH_LIMIT):
+    for x in range(search_limit):
         if np.sum(arr[:, x] < 50) >= TAB_DENSE_THRESHOLD:
             tab_block_end = x
             if tab_block_start is None:
@@ -95,7 +96,9 @@ def calibrate_scroll(
     if tab_block_start is None:
         tab_block_start = 0
 
-    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo
+    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo.
+    # Se o PNG não tem bloco TAB denso (fixture sintética), o centro é 0
+    # e a primeira nota assume o papel da âncora.
     tab_center_px = (tab_block_start + tab_block_end) // 2
 
     logger.debug(
@@ -294,7 +297,9 @@ def render(
     first_note_px = cal["first_note_px"]
     first_note_t  = cal["first_note_time"]
     px_per_sec    = cal["px_per_sec"]
-    tab_center_px = cal["tab_center_px"]
+    # Fallback: sem bloco TAB detectado, o cursor inicia no meio do caminho
+    # entre a borda esquerda e a 1ª nota.
+    tab_center_px = cal.get("tab_center_px", max(0, first_note_px // 2))
 
     scale        = tab_h / png_h
     scaled_w     = int(png_w * scale)

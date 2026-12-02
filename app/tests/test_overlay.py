@@ -20,11 +20,17 @@ import pytest
 
 # ── Helpers locais ────────────────────────────────────────────────────────────
 
-def _cursor_x(t, first_px_s, px_per_sec_s, first_note_t, scroll_ceil, cursor_max):
-    """Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg."""
-    note_x  = first_px_s + px_per_sec_s * (t - first_note_t)
-    crop_x  = min(max(first_px_s, note_x), scroll_ceil)
-    return min(max(0.0, note_x - crop_x), cursor_max)
+def _cursor_x(t, first_px_s, tab_center_s, lead_px, px_per_sec_s,
+              first_note_t, scroll_ceil, cursor_max):
+    """Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.
+
+    Novo desenho: o cursor inicia sobre o centro do texto TAB e a nota
+    corrente rola sempre sob ele (crop ancorado por lead_px). Quando o crop
+    atinge o teto (scroll_ceil), o cursor avança para a direita até o fim.
+    """
+    note_x = first_px_s + px_per_sec_s * (t - first_note_t)
+    crop_x = min(max(0, lead_px + px_per_sec_s * (t - first_note_t)), scroll_ceil)
+    return min(max(note_x - crop_x, tab_center_s), cursor_max)
 
 
 # ── Testes de calibrate_scroll ────────────────────────────────────────────────
@@ -125,43 +131,66 @@ class TestCursorLogica:
     """
     Testa a lógica matemática do cursor sem invocar FFmpeg.
     Usa os valores reais do projeto para garantir o comportamento correto.
+
+    Novo desenho (playhead ancorado no TAB):
+      - cursor inicia sobre o centro do texto TAB e permanece lá enquanto a
+        faixa rola (a nota corrente desliza sempre sob ele)
+      - quando o crop atinge o teto (fim da faixa), o cursor avança para a
+        direita acompanhando as notas até o fim da imagem
+      - não existe salto: a expressão é contínua em t
     """
 
-    # Valores reais (do log de calibração)
-    FIRST_PX_S   = 34
-    SCROLL_CEIL  = 11360   # max_crop = scaled_w - vid_w
-    PX_PER_SEC_S = 66.7613
-    FIRST_NOTE_T = 0.3104
-    CURSOR_MAX   = 1272
-    FREEZE_T     = 169.96  # first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s
+    # Valores reais (calibração + geometria do render 1920×1080, tab 22%)
+    FIRST_PX_S   = 303
+    TAB_CENTER_S = 225
+    LEAD_PX      = 78          # first_px_s - tab_center_s
+    PX_PER_SEC_S = 117.9
+    FIRST_NOTE_T = 3.97
+    SCROLL_CEIL  = 17040
+    CURSOR_MAX   = 1912
+    # instante em que o crop trava no teto:
+    CEIL_T = FIRST_NOTE_T + (SCROLL_CEIL - LEAD_PX) / PX_PER_SEC_S  # ≈ 148s
 
     def _cx(self, t):
         return _cursor_x(
             t,
             self.FIRST_PX_S,
+            self.TAB_CENTER_S,
+            self.LEAD_PX,
             self.PX_PER_SEC_S,
             self.FIRST_NOTE_T,
             self.SCROLL_CEIL,
             self.CURSOR_MAX,
         )
 
-    def test_cursor_zero_na_fase_scroll(self):
-        """Antes de freeze_t o cursor deve estar em 0 (fixo à esquerda)."""
-        for t in [0, 1, 50, 100, 160, 169]:
-            assert self._cx(t) == pytest.approx(0.0, abs=1.0), \
-                f"cursor_x deveria ser 0 em t={t}s, got {self._cx(t):.1f}"
+    def test_cursor_sobre_o_tab_durante_a_musica(self):
+        """Do início ao fim da rolagem o cursor fica no centro do TAB."""
+        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, self.CEIL_T - 1.0]:
+            assert self._cx(t) == pytest.approx(self.TAB_CENTER_S, abs=1.0), \
+                f"cursor deveria estar no TAB (x={self.TAB_CENTER_S}) em t={t}s, got {self._cx(t):.1f}"
+
+    def test_cursor_continuo_na_transicao_da_musica(self):
+        """Sem salto: valores em t consecutivos diferem no máximo px_per_sec*dt."""
+        t = self.FIRST_NOTE_T
+        prev = self._cx(t - 1.0)
+        for dt in [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 1.0]:
+            cur = self._cx(t)
+            assert cur - prev <= self.PX_PER_SEC_S * 0.25 + 1.0, \
+                f"salto detectado: {prev:.1f} → {cur:.1f} em t={t}s"
+            prev = cur
+            t += dt
 
     def test_cursor_avanca_na_fase_final(self):
-        """Após freeze_t o cursor deve aumentar monotonicamente."""
-        t_vals = [170, 175, 180, 185, 188, 190]
+        """Após o crop travar no teto, o cursor avança monotonicamente."""
+        t_vals = [self.CEIL_T, 150, 155, 160, 161.55, 165]
         cursors = [self._cx(t) for t in t_vals]
         for i in range(1, len(cursors)):
             assert cursors[i] >= cursors[i-1], \
                 f"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}"
 
-    def test_cursor_positivo_na_fase_final(self):
-        """Imediatamente após freeze_t o cursor deve ser > 0."""
-        assert self._cx(self.FREEZE_T + 1) > 0
+    def test_cursor_ultrapassa_o_tab_na_fase_final(self):
+        """Imediatamente após o teto, o cursor já saiu do centro do TAB."""
+        assert self._cx(self.CEIL_T + 1) > self.TAB_CENTER_S
 
     def test_cursor_nao_ultrapassa_cursor_max(self):
         """cursor_x nunca deve ultrapassar cursor_max."""
@@ -173,10 +202,10 @@ class TestCursorLogica:
         for t in range(0, 200, 5):
             assert self._cx(t) >= 0
 
-    def test_freeze_t_calculado_corretamente(self):
-        """O momento de congelamento é first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s."""
-        expected_freeze = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.FIRST_PX_S) / self.PX_PER_SEC_S
-        assert abs(expected_freeze - self.FREEZE_T) < 0.1
+    def test_ceil_t_calculado_corretamente(self):
+        """O teto é atingido em first_note_t + (scroll_ceil - lead)/px_per_sec."""
+        expected_ceil = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.LEAD_PX) / self.PX_PER_SEC_S
+        assert abs(expected_ceil - self.CEIL_T) < 0.1
 
 
 # ── Testes de render (com mock do FFmpeg) ─────────────────────────────────────
@@ -192,6 +221,7 @@ class TestRender:
             "first_note_time": 0.5,
             "last_note_time":  9.0,
             "px_per_sec":      450.0,
+            "tab_center_px":   25,
             "png_width":       4000,
             "png_height":      240,
             "midi_duration":   9.5,

@@ -4,7 +4,7 @@
     "session_id": "9cae1284-e6ad-4bb5-a3bd-c8b220410cff",
     "cwd": "/home/glauc/music_and_tabs",
     "created_at": "2026-12-02T14:18:32.177858834Z",
-    "updated_at": "2026-12-02T14:39:44.134510664Z",
+    "updated_at": "2026-12-02T15:12:11.266984506Z",
     "title": "veja o que estamos fazendo aqui: docs/chats/TCC-Automacao-Audiovisual_4.json. minha ultiam mensagem:  o scroll amarelo continua em cima da quarta n...",
     "session_created_reason": "subagent",
     "session_state": {
@@ -306,10 +306,213 @@
               }
             ],
             "user_prompt_length": 292
+          },
+          {
+            "loop_id": {
+              "agent_id": {
+                "name": "kiro_default",
+                "parent_id": null,
+                "rand": null
+              },
+              "rand": 169403392
+            },
+            "result": {
+              "Ok": {
+                "id": "5be75f8c-81cd-4842-a821-64b15d08d04e",
+                "role": "assistant",
+                "content": [
+                  {
+                    "kind": "text",
+                    "data": "Prontinho — as mudanças estão feitas, você roda. Resumo do que foi ajustado:\n\n**`app/modules/video_processing/overlay.py`**\n- `calibrate_scroll`: a varredura do bloco TAB agora é limitada à largura real do PNG (`search_limit = min(500, w)`), corrigindo o `IndexError` nos PNGs sintéticos de 400 e 100px dos testes.\n- `render`: `tab_center_px` passou a ter fallback (`cal.get(\"tab_center_px\", first_note_px // 2)`), então um dict de calibração sem a chave nova não quebra mais.\n\n**`app/tests/test_overlay.py`**\n- `_mock_calibrate` agora inclui `\"tab_center_px\": 25`.\n- `TestCursorLogica` foi reescrita para o novo desenho do cursor (que você validou no vídeo): cursor constante sobre o centro do TAB (x=225) durante toda a rolagem, teste explícito de **continuidade sem salto** na transição da música, avanço monotônico após o crop travar no teto (t≈148s), limites `cursor_max` e não-negatividade.\n- O helper `_cursor_x` replica a nova fórmula: `min(max(note_x - crop, tab_center), cursor_max)` com `crop = clamp(lead + px_per_sec*(t - t_1ªnota), 0, scroll_ceil)`.\n\nPode rodar:\n\n```bash\ncd app && uv run pytest tests/test_overlay.py -q\n```\n\nSe tudo passar, roda a suíte completa (`uv run pytest -q`) para confirmar que nada mais quebrou."
+                  }
+                ],
+                "meta": {
+                  "timestamp": 1796224249
+                }
+              }
+            },
+            "message_ids": [
+              "3821921b-e0be-4183-889d-18de2e414a77",
+              "a5f48b9e-8eb7-4136-9a63-6a768c4aacf1",
+              "48bb3c5f-3735-4e4b-a1c6-494bd6f9a82e",
+              "425b839f-7a39-4f72-ac35-aed1144dd3ff",
+              "122afeb8-9d64-4e5b-a579-de1f7195df4d",
+              "dd3f3f65-462a-4ef1-9da6-4b6095612f51",
+              "bce2eb55-0dcc-41cf-a44f-3c601828dba6",
+              "2234a83a-1161-43d3-9c72-5a8178b6bccd",
+              "f0c6de1e-418c-4c3c-a8db-15e001aba3d2",
+              "4ebdd49d-178c-48d8-b6ac-7591466150f6",
+              "7ea95d27-fb0a-442d-9aa8-4e94848a7f0e",
+              "2e2c0ade-927d-4fed-b4ae-844c08d66e75",
+              "1081d375-723b-4f46-8495-5a7d4c319566",
+              "2b72b931-041a-4e48-b34b-136848f60fda",
+              "aa25a0ea-03a3-4c06-9cc0-9f5ba505fcd6",
+              "615c96dd-bb36-48f9-bf07-29e10278dfff",
+              "78a3b0f5-bc95-4014-b79f-a23abfb41e26",
+              "c30ee339-5644-402d-bc81-fe6e81d42fa5",
+              "54e8fdd8-2b74-462b-9d86-ec4875b1bcb9",
+              "1eb75dd5-4d72-4627-8ee4-b250b4f7ff13",
+              "a21fe772-8392-417c-9a93-9bdadf847d59",
+              "4ea734aa-c348-4900-8791-e4c0c5ac6e70"
+            ],
+            "total_request_count": 11,
+            "number_of_cycles": 10,
+            "builtin_tool_uses": 10,
+            "turn_duration": {
+              "secs": 181,
+              "nanos": 466994565
+            },
+            "end_reason": "UserTurnEnd",
+            "end_timestamp": "2026-12-02T15:10:49.270265060Z",
+            "input_token_count": 0,
+            "output_token_count": 0,
+            "cache_read_input_token_count": 0,
+            "cache_write_input_token_count": 0,
+            "model": "auto",
+            "assistant_response_length": 2061,
+            "request_attempts": 11,
+            "context_usage_percentage": 12.1473,
+            "final_context_usage_percentage": 12.1473,
+            "metering_usage": [
+              {
+                "value": 0.3833844104477612,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.4160604402985074,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.3657817706467662,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.5011601925373135,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.3912661776119404,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.40265077280265343,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.4311371829187397,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.5722996396351575,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.4207007129353234,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.3855941104477612,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.4225699978441127,
+                "unit": "credit",
+                "unitPlural": "credits"
+              }
+            ],
+            "user_prompt_length": 1913
+          },
+          {
+            "loop_id": {
+              "agent_id": {
+                "name": "kiro_default",
+                "parent_id": null,
+                "rand": null
+              },
+              "rand": 662370403
+            },
+            "result": {
+              "Ok": {
+                "id": "93c2ed2f-5c4e-4f4b-9a28-72cc16a51ec8",
+                "role": "assistant",
+                "content": [
+                  {
+                    "kind": "thinking",
+                    "data": {
+                      "text": "Also verify the algorithm against the new fixture before telling user to run — I can run a quick inline simulation of calibrate on a temp PNG built the same way, without pytest (user runs tests). Actually better to just run pytest myself... user said \"eu executo as coisas\" earlier for the render. Running tests is a read-only verification; but they seem to want to run commands themselves. I'll do a quick local check via python (non-destructive) to verify the fixture/algorithm match... They denied my pytest run before. Hmm, that denial was about running pytest (\"eu exeucto as coisas\"). So I should not run. Just explain.\n\nBut I want to sanity check the detection logic on the synthetic PNG mentally once more:\n- arr shape 60x400. search_limit=min(500,400)=400.\n- Dense (>=15 dark) columns: TAB_X 10..17 (60 dark each) ✓; NOTE columns have only 6 dark → not dense ✓. tab_block 10..17, center 13.\n- first note scan from 18: gap when dark==0 (18..47 white) → gap_started; x=48 dark=6 ≥3 → first=48 ✓.\n- last note from 399 → 355 ✓.\n- first(48) < last(355) ✓, px_per_sec = 307/4 = 76.75 > 0 ✓, times from MIDI ✓, dims 400x60 ✓.\n\nAlso test_png_sem_notas: white 100x20 → search 100, no dense → tab 0..0 center 0; scan: all white, no note → RuntimeError ✓.\n\nOne more: `test_real` with real PNG ✓ (unchanged behavior).\n\nAlso check test_dimensoes: png_width 400 ✓.\n\nDone. Tell user to run tests.",
+                      "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MzI2MTg4LCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+                      "redactedContent": [],
+                      "modelId": "auto"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "data": "Correções feitas. Resumo do que mudou:\n\n**`app/tests/conftest.py`** — o PNG sintético agora simula a anatomia real de um scroll de tablatura:\n- Letras TAB: colunas densas e escuras de altura completa (x=10..17), como as letras empilhadas do cabeçalho.\n- Notas: faixas finas de ~6px de altura (x=48..55 e x=348..355), densidade vertical baixa.\n\nCom isso o algoritmo se discrimina corretamente: bloco TAB detectado em 10..17 (centro 13px), primeira nota em x=48, última em x=355, `px_per_sec = 307/4 ≈ 76.75`.\n\n**`app/tests/test_overlay.py`** — no teste da fase de rolagem, troquei o `t=147.9` fixo por `CEIL_T - 1.0`. O teto é atingido em ~147.8s (`3.97 + (17040-78)/117.9`), então 147.9 já estava na fase final — daí o cursor em 232 em vez de 225.\n\nO teste `test_png_sem_notas` (PNG todo branco) continua válido: sem bloco denso e sem colunas com ≥3px escuros, o `RuntimeError` é levantado.\n\nRoda aí:\n\n```bash\nuv run pytest tests/test_overlay.py -q\n```\n\nE depois a suíte completa pra confirmar: `uv run pytest -q`."
+                  }
+                ],
+                "meta": {
+                  "timestamp": 1796224331
+                }
+              }
+            },
+            "message_ids": [
+              "0039674c-4c99-4290-843f-3944c8a522cd",
+              "23fcf19c-327c-424c-b73b-f8874e71fb4c",
+              "b5391221-fbee-407e-998a-b563a760aeaf",
+              "16d2945a-6fb0-4b52-9147-4a8fe3be7e0c",
+              "e9406f0c-775c-4ad7-beed-e89282e1017c",
+              "69abbf79-0cc3-47f0-9463-890562c7f3e6"
+            ],
+            "total_request_count": 3,
+            "number_of_cycles": 2,
+            "builtin_tool_uses": 2,
+            "turn_duration": {
+              "secs": 57,
+              "nanos": 17538035
+            },
+            "end_reason": "UserTurnEnd",
+            "end_timestamp": "2026-12-02T15:12:11.263645977Z",
+            "input_token_count": 0,
+            "output_token_count": 0,
+            "cache_read_input_token_count": 0,
+            "cache_write_input_token_count": 0,
+            "model": "auto",
+            "assistant_response_length": 1530,
+            "request_attempts": 3,
+            "context_usage_percentage": 12.602,
+            "final_context_usage_percentage": 12.602,
+            "metering_usage": [
+              {
+                "value": 0.584268168159204,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.4486573948590381,
+                "unit": "credit",
+                "unitPlural": "credits"
+              },
+              {
+                "value": 0.4761797991708126,
+                "unit": "credit",
+                "unitPlural": "credits"
+              }
+            ],
+            "user_prompt_length": 6793
           }
         ],
         "last_context_usage": {
-          "percentage": 10.9429,
+          "percentage": 12.602,
           "model_id": "auto"
         },
         "user_turn_start_request": null,
@@ -321,7 +524,7 @@
           "model_id": "auto",
           "context_window_tokens": 200000
         },
-        "context_usage_percentage": 10.9429
+        "context_usage_percentage": 12.602
       },
       "permissions": {
         "filesystem": {
@@ -2705,6 +2908,1074 @@
           {
             "kind": "text",
             "data": "A simulação confirma o comportamento exato que você pediu:\n\n- **t=0 até a música entrar**: cursor parado em x=225, sobre o texto TAB.\n- **A rolagem começa ~0,66s antes da primeira nota** (necessário para a 1ª nota chegar exatamente sob o cursor no instante em que toca) — a faixa desliza sob o cursor, que nem se mexe.\n- **Do início ao fim da música**: cursor constante em 225, nota corrente sempre embaixo dele. Zero salto: a coluna `cursor` é 225.0 de t=0 a t=130.\n- **A partir de t≈148s**, quando a faixa chega ao fim (crop trava no teto de 17040px), o cursor começa a avançar para a direita acompanhando as notas até o fim da imagem, exatamente como você apontou que precisava acontecer.\n\nOs \"SALTO\" marcados no fim são só o meu detector de delta entre amostras espaçadas de 5s — nesses pontos o cursor avança à velocidade normal da rolagem (117,9px/s), contínuo.\n\nA mudança foi mínima:\n1. O crop agora é ancorado com `lead_px` (distância TAB→1ª nota) em vez de `first_px_s`: `crop = clamp(lead + px_per_sec*(t - t_1ªnota), 0, teto)`.\n2. O `if()` que causava o salto foi removido. O cursor virou uma expressão única: `min(max(nota - crop, centro_TAB), borda_direita)` — ele só sai do TAB quando a faixa acaba, seguindo as notas até o final.\n\nPode re-renderizar:\n\n```bash\nrm output/video/with_a_little_help_from_my_friends_scroll.mp4 && make render\n```"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "Prompt",
+      "data": {
+        "message_id": "3821921b-e0be-4183-889d-18de2e414a77",
+        "content": [
+          {
+            "kind": "text",
+            "data": "problema se sync resolvido!! mas agora tem testes falhando -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n================================================================= short test summary info =================================================================\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_retorna_chaves_obrigatorias - IndexError: index 400 is out of bounds for axis 1 with size 400\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_first_note_px_menor_que_last - IndexError: index 400 is out of bounds for axis 1 with size 400\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_px_per_sec_positivo - IndexError: index 400 is out of bounds for axis 1 with size 400\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_dimensoes_png_corretas - IndexError: index 400 is out of bounds for axis 1 with size 400\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_tempos_do_midi_corretos - IndexError: index 400 is out of bounds for axis 1 with size 400\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_png_sem_notas_levanta_erro - IndexError: index 100 is out of bounds for axis 1 with size 100\nFAILED tests/test_overlay.py::TestRender::test_render_cria_diretorio_de_saida - KeyError: 'tab_center_px'\nFAILED tests/test_overlay.py::TestRender::test_filtergraph_usa_scroll_ceil_igual_a_max_crop - KeyError: 'tab_center_px'\nFAILED tests/test_overlay.py::TestRender::test_filtergraph_contem_overlay_para_cursor - KeyError: 'tab_center_px'\nFAILED tests/test_overlay.py::TestRender::test_render_retorna_path_do_output - KeyError: 'tab_center_px'\nFAILED tests/test_overlay.py::TestRender::test_render_levanta_se_ffmpeg_falha - KeyError: 'tab_center_px'\n================================================== 11 failed, 107 passed, 1 skipped, 1 warning in 19.95s ==================================================\nglauc@sapucaia:~/music_and_tabs/app$"
+          }
+        ],
+        "meta": {
+          "timestamp": 1796224058
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "a5f48b9e-8eb7-4136-9a63-6a768c4aacf1",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Two issues: (1) tests use small synthetic PNGs (width 400) and SEARCH_LIMIT=500 causes out-of-bounds... actually `range(SEARCH_LIMIT)` iterates x up to 499 but arr has only 400 columns → IndexError. Fix: SEARCH_LIMIT = min(500, w). (2) test fakes/mocks of calibrate_scroll return dict without 'tab_center_px' — the tests mock calibrate_scroll? KeyError means render calls cal['tab_center_px'] but the patched fake returns old dict. Fix: use cal.get(\"tab_center_px\") with fallback, or better fix tests? Since user wants tests passing and the new key is essential, add fallback: tab_center_px = cal.get(\"tab_center_px\", cal[\"first_note_px\"] // 2 or something sensible). Fallback when missing: derive from first_note_px? A sane default: center of TAB unknown → use first_note_px//2? Better: default to first_note_px - some lead... Simplest: cal.get(\"tab_center_px\", max(0, first_note_px - 79))? Meh. For a mock without tab info, fallback to first_note_px//2.\n\nLet me look at the tests to fix properly.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MDY3MjUwLCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Dois problemas distintos: o `SEARCH_LIMIT=500` estoura em PNGs de teste menores que 500px, e os mocks dos testes de `render` não têm a chave nova `tab_center_px`. Deixa eu ver os testes:"
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_a0df05993fb52fee",
+              "name": "read",
+              "input": {
+                "operations": [
+                  {
+                    "mode": "Line",
+                    "path": "app/tests/test_overlay.py"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "48bb3c5f-3735-4e4b-a1c6-494bd6f9a82e",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_a0df05993fb52fee",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "\"\"\"\nTestes para modules/video_processing/overlay.py\n\nCobertura:\n  - calibrate_scroll: detecção de âncoras, escala px/s, chaves do dict\n  - render: lógica do filtergraph (crop_x, cursor_x), scroll_ceil = max_crop\n  - Comportamento do cursor nas duas fases (scroll e final)\n  - Erros esperados (arquivo não encontrado, PNG sem notas)\n\"\"\"\n\nimport io\nimport struct\nimport zipfile\nimport json\nfrom pathlib import Path\nfrom unittest.mock import MagicMock, patch\n\nimport pytest\n\n\n# ── Helpers locais ────────────────────────────────────────────────────────────\n\ndef _cursor_x(t, first_px_s, px_per_sec_s, first_note_t, scroll_ceil, cursor_max):\n    \"\"\"Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.\"\"\"\n    note_x  = first_px_s + px_per_sec_s * (t - first_note_t)\n    crop_x  = min(max(first_px_s, note_x), scroll_ceil)\n    return min(max(0.0, note_x - crop_x), cursor_max)\n\n\n# ── Testes de calibrate_scroll ────────────────────────────────────────────────\n\nclass TestCalibrateScroll:\n    def test_retorna_chaves_obrigatorias(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n\n        chaves = {\n            \"first_note_px\", \"last_note_px\",\n            \"first_note_time\", \"last_note_time\",\n            \"px_per_sec\", \"png_width\", \"png_height\", \"midi_duration\",\n        }\n        assert chaves <= cal.keys()\n\n    def test_first_note_px_menor_que_last(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        assert cal[\"first_note_px\"] < cal[\"last_note_px\"]\n\n    def test_px_per_sec_positivo(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        assert cal[\"px_per_sec\"] > 0\n\n    def test_dimensoes_png_corretas(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        # scroll_png sintético tem 400×60\n        assert cal[\"png_width\"]  == 400\n        assert cal[\"png_height\"] == 60\n\n    def test_tempos_do_midi_corretos(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        # MIDI sintético: nota 1 onset=1.0s, nota 2 end=5.0s\n        # (os ticks acumulam: onset nota 2 = 4.5s, end = 5.0s)\n        assert abs(cal[\"first_note_time\"] - 1.0) < 0.05\n        assert abs(cal[\"last_note_time\"]  - 5.0) < 0.05\n\n    def test_png_sem_notas_levanta_erro(self, midi_file, tmp_path):\n        \"\"\"PNG todo branco não tem notas detectáveis.\"\"\"\n        from modules.video_processing.overlay import calibrate_scroll\n        import zlib\n\n        # PNG branco 100×20\n        width, height = 100, 20\n        rows = []\n        for _ in range(height):\n            row = b\"\\x00\" + bytes([255, 255, 255] * width)\n            rows.append(row)\n        raw = b\"\".join(rows)\n        compressed = zlib.compress(raw)\n\n        def chunk(name, data):\n            import binascii\n            c = name + data\n            return struct.pack(\">I\", len(data)) + c + struct.pack(\">I\", binascii.crc32(c) & 0xFFFFFFFF)\n\n        ihdr = struct.pack(\">IIBBBBB\", width, height, 8, 2, 0, 0, 0)\n        png = (\n            b\"\\x89PNG\\r\\n\\x1a\\n\"\n            + chunk(b\"IHDR\", ihdr)\n            + chunk(b\"IDAT\", compressed)\n            + chunk(b\"IEND\", b\"\")\n        )\n        white_png = tmp_path / \"white.png\"\n        white_png.write_bytes(png)\n\n        with pytest.raises(RuntimeError, match=\"notas\"):\n            calibrate_scroll(white_png, midi_file)\n\n    def test_arquivo_nao_encontrado(self, tmp_path):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        with pytest.raises(Exception):\n            calibrate_scroll(tmp_path / \"nao_existe.png\", tmp_path / \"nao_existe.mid\")\n\n    def test_real(self, real_midi, real_png):\n        \"\"\"Integração com arquivos reais do projeto.\"\"\"\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(real_png, real_midi)\n        assert cal[\"px_per_sec\"] > 0\n        assert cal[\"first_note_px\"] < cal[\"last_note_px\"]\n        assert cal[\"png_width\"] > cal[\"png_height\"]  # scroll é horizontal\n\n\n# ── Testes da lógica do cursor ────────────────────────────────────────────────\n\nclass TestCursorLogica:\n    \"\"\"\n    Testa a lógica matemática do cursor sem invocar FFmpeg.\n    Usa os valores reais do projeto para garantir o comportamento correto.\n    \"\"\"\n\n    # Valores reais (do log de calibração)\n    FIRST_PX_S   = 34\n    SCROLL_CEIL  = 11360   # max_crop = scaled_w - vid_w\n    PX_PER_SEC_S = 66.7613\n    FIRST_NOTE_T = 0.3104\n    CURSOR_MAX   = 1272\n    FREEZE_T     = 169.96  # first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s\n\n    def _cx(self, t):\n        return _cursor_x(\n            t,\n            self.FIRST_PX_S,\n            self.PX_PER_SEC_S,\n            self.FIRST_NOTE_T,\n            self.SCROLL_CEIL,\n            self.CURSOR_MAX,\n        )\n\n    def test_cursor_zero_na_fase_scroll(self):\n        \"\"\"Antes de freeze_t o cursor deve estar em 0 (fixo à esquerda).\"\"\"\n        for t in [0, 1, 50, 100, 160, 169]:\n            assert self._cx(t) == pytest.approx(0.0, abs=1.0), \\\n                f\"cursor_x deveria ser 0 em t={t}s, got {self._cx(t):.1f}\"\n\n    def test_cursor_avanca_na_fase_final(self):\n        \"\"\"Após freeze_t o cursor deve aumentar monotonicamente.\"\"\"\n        t_vals = [170, 175, 180, 185, 188, 190]\n        cursors = [self._cx(t) for t in t_vals]\n        for i in range(1, len(cursors)):\n            assert cursors[i] >= cursors[i-1], \\\n                f\"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}\"\n\n    def test_cursor_positivo_na_fase_final(self):\n        \"\"\"Imediatamente após freeze_t o cursor deve ser > 0.\"\"\"\n        assert self._cx(self.FREEZE_T + 1) > 0\n\n    def test_cursor_nao_ultrapassa_cursor_max(self):\n        \"\"\"cursor_x nunca deve ultrapassar cursor_max.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) <= self.CURSOR_MAX + 0.1\n\n    def test_cursor_nao_negativo(self):\n        \"\"\"cursor_x nunca deve ser negativo.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) >= 0\n\n    def test_freeze_t_calculado_corretamente(self):\n        \"\"\"O momento de congelamento é first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s.\"\"\"\n        expected_freeze = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.FIRST_PX_S) / self.PX_PER_SEC_S\n        assert abs(expected_freeze - self.FREEZE_T) < 0.1\n\n\n# ── Testes de render (com mock do FFmpeg) ─────────────────────────────────────\n\nclass TestRender:\n    def _mock_video_info(self):\n        return {\"width\": 1280, \"height\": 720, \"duration\": 10.0, \"fps\": 30.0}\n\n    def _mock_calibrate(self):\n        return {\n            \"first_note_px\":   50,\n            \"last_note_px\":    3800,\n            \"first_note_time\": 0.5,\n            \"last_note_time\":  9.0,\n            \"px_per_sec\":      450.0,\n            \"png_width\":       4000,\n            \"png_height\":      240,\n            \"midi_duration\":   9.5,\n        }\n\n    def test_render_levanta_se_video_nao_existe(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        with pytest.raises(FileNotFoundError):\n            render(\n                video_path=tmp_path / \"nao_existe.mp4\",\n                scroll_png_path=scroll_png,\n                output_path=tmp_path / \"out.mp4\",\n                midi_path=midi_file,\n            )\n\n    def test_render_levanta_se_png_nao_existe(self, tmp_path, midi_file):\n        from modules.video_processing.overlay import render\n\n        # Cria um mp4 fake (apenas para passar a checagem de existência)\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n\n        with pytest.raises(FileNotFoundError):\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=tmp_path / \"nao_existe.png\",\n                output_path=tmp_path / \"out.mp4\",\n                midi_path=midi_file,\n            )\n\n    def test_render_cria_diretorio_de_saida(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"subdir\" / \"nested\" / \"out.mp4\"\n\n        # FFmpeg vai falhar (não é vídeo real), mas o diretório deve ser criado\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\") as mock_run:\n\n            fake_result = MagicMock()\n            fake_result.returncode = 0\n            fake_result.stdout = \"\"\n            fake_result.stderr = \"\"\n            # Faz o arquivo de saída \"aparecer\" para o stat()\n            mock_run.side_effect = lambda *a, **kw: (\n                output.parent.mkdir(parents=True, exist_ok=True),\n                output.write_bytes(b\"\\x00\" * 100),\n                fake_result\n            )[-1]\n\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        assert output.parent.exists()\n\n    def test_filtergraph_usa_scroll_ceil_igual_a_max_crop(self, tmp_path, midi_file, scroll_png):\n        \"\"\"\n        O crop_x e cursor_x devem usar scroll_ceil = max_crop, não last_px_s.\n        Garante que o cursor começa a avançar quando a tab para de rolar.\n        \"\"\"\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"out.mp4\"\n\n        captured_cmd = {}\n\n        def capture_run(cmd, **kwargs):\n            if \"ffmpeg\" in cmd[0]:\n                captured_cmd[\"filter_complex\"] = cmd[cmd.index(\"-filter_complex\") + 1]\n            result = MagicMock()\n            result.returncode = 0\n            result.stdout = \"\"\n            result.stderr = \"\"\n            output.write_bytes(b\"\\x00\" * 100)\n            return result\n\n        cal = self._mock_calibrate()\n        info = self._mock_video_info()\n\n        with patch(\"modules.video_processing.overlay._get_video_info\", return_value=info), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\", return_value=cal), \\\n             patch(\"subprocess.run\", side_effect=capture_run):\n\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        fc = captured_cmd.get(\"filter_complex\", \"\")\n        assert fc, \"filter_complex não foi capturado\"\n\n        # max_crop = scaled_w - vid_w\n        # scaled_w = int(4000 * (int(720*0.22)/240)) = int(4000 * (158/240))\n        tab_h    = int(720 * 0.22)   # 158\n        scale    = tab_h / 240\n        scaled_w = int(4000 * scale)\n        max_crop = max(0, scaled_w - 1280)\n\n        # O filtergraph deve conter max_crop como teto do crop\n        assert str(max_crop) in fc, \\\n            f\"scroll_ceil={max_crop} não encontrado no filtergraph:\\n{fc}\"\n\n    def test_filtergraph_contem_overlay_para_cursor(self, tmp_path, midi_file, scroll_png):\n        \"\"\"O cursor deve ser implementado via overlay, não drawbox.\"\"\"\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"out.mp4\"\n\n        captured_cmd = {}\n\n        def capture_run(cmd, **kwargs):\n            if \"ffmpeg\" in cmd[0]:\n                captured_cmd[\"filter_complex\"] = cmd[cmd.index(\"-filter_complex\") + 1]\n            result = MagicMock()\n            result.returncode = 0\n            result.stdout = \"\"\n            result.stderr = \"\"\n            output.write_bytes(b\"\\x00\" * 100)\n            return result\n\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\", side_effect=capture_run):\n\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        fc = captured_cmd.get(\"filter_complex\", \"\")\n        assert \"overlay\" in fc\n        assert \"drawbox\" not in fc, \"drawbox estático não deve ser usado para o cursor\"\n\n    def test_render_retorna_path_do_output(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"out.mp4\"\n\n        def mock_run(cmd, **kwargs):\n            result = MagicMock()\n            result.returncode = 0\n            result.stdout = \"\"\n            result.stderr = \"\"\n            output.write_bytes(b\"\\x00\" * 100)\n            return result\n\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\", side_effect=mock_run):\n\n            result = render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        assert result == str(output)\n\n    def test_render_levanta_se_ffmpeg_falha(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n\n        def mock_run(cmd, **kwargs):\n            result = MagicMock()\n            result.returncode = 1\n            result.stdout = \"\"\n            result.stderr = \"FFmpeg error simulado\"\n            return result\n\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\", side_effect=mock_run):\n\n            with pytest.raises(RuntimeError, match=\"FFmpeg falhou\"):\n                render(\n                    video_path=fake_mp4,\n                    scroll_png_path=scroll_png,\n                    output_path=tmp_path / \"out.mp4\",\n                    midi_path=midi_file,\n                )"
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_a0df05993fb52fee": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileRead": {
+                    "operations": [
+                      {
+                        "mode": "Line",
+                        "path": "app/tests/test_overlay.py",
+                        "limit": null,
+                        "offset": null
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "\"\"\"\nTestes para modules/video_processing/overlay.py\n\nCobertura:\n  - calibrate_scroll: detecção de âncoras, escala px/s, chaves do dict\n  - render: lógica do filtergraph (crop_x, cursor_x), scroll_ceil = max_crop\n  - Comportamento do cursor nas duas fases (scroll e final)\n  - Erros esperados (arquivo não encontrado, PNG sem notas)\n\"\"\"\n\nimport io\nimport struct\nimport zipfile\nimport json\nfrom pathlib import Path\nfrom unittest.mock import MagicMock, patch\n\nimport pytest\n\n\n# ── Helpers locais ────────────────────────────────────────────────────────────\n\ndef _cursor_x(t, first_px_s, px_per_sec_s, first_note_t, scroll_ceil, cursor_max):\n    \"\"\"Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.\"\"\"\n    note_x  = first_px_s + px_per_sec_s * (t - first_note_t)\n    crop_x  = min(max(first_px_s, note_x), scroll_ceil)\n    return min(max(0.0, note_x - crop_x), cursor_max)\n\n\n# ── Testes de calibrate_scroll ────────────────────────────────────────────────\n\nclass TestCalibrateScroll:\n    def test_retorna_chaves_obrigatorias(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n\n        chaves = {\n            \"first_note_px\", \"last_note_px\",\n            \"first_note_time\", \"last_note_time\",\n            \"px_per_sec\", \"png_width\", \"png_height\", \"midi_duration\",\n        }\n        assert chaves <= cal.keys()\n\n    def test_first_note_px_menor_que_last(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        assert cal[\"first_note_px\"] < cal[\"last_note_px\"]\n\n    def test_px_per_sec_positivo(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        assert cal[\"px_per_sec\"] > 0\n\n    def test_dimensoes_png_corretas(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        # scroll_png sintético tem 400×60\n        assert cal[\"png_width\"]  == 400\n        assert cal[\"png_height\"] == 60\n\n    def test_tempos_do_midi_corretos(self, midi_file, scroll_png):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(scroll_png, midi_file)\n        # MIDI sintético: nota 1 onset=1.0s, nota 2 end=5.0s\n        # (os ticks acumulam: onset nota 2 = 4.5s, end = 5.0s)\n        assert abs(cal[\"first_note_time\"] - 1.0) < 0.05\n        assert abs(cal[\"last_note_time\"]  - 5.0) < 0.05\n\n    def test_png_sem_notas_levanta_erro(self, midi_file, tmp_path):\n        \"\"\"PNG todo branco não tem notas detectáveis.\"\"\"\n        from modules.video_processing.overlay import calibrate_scroll\n        import zlib\n\n        # PNG branco 100×20\n        width, height = 100, 20\n        rows = []\n        for _ in range(height):\n            row = b\"\\x00\" + bytes([255, 255, 255] * width)\n            rows.append(row)\n        raw = b\"\".join(rows)\n        compressed = zlib.compress(raw)\n\n        def chunk(name, data):\n            import binascii\n            c = name + data\n            return struct.pack(\">I\", len(data)) + c + struct.pack(\">I\", binascii.crc32(c) & 0xFFFFFFFF)\n\n        ihdr = struct.pack(\">IIBBBBB\", width, height, 8, 2, 0, 0, 0)\n        png = (\n            b\"\\x89PNG\\r\\n\\x1a\\n\"\n            + chunk(b\"IHDR\", ihdr)\n            + chunk(b\"IDAT\", compressed)\n            + chunk(b\"IEND\", b\"\")\n        )\n        white_png = tmp_path / \"white.png\"\n        white_png.write_bytes(png)\n\n        with pytest.raises(RuntimeError, match=\"notas\"):\n            calibrate_scroll(white_png, midi_file)\n\n    def test_arquivo_nao_encontrado(self, tmp_path):\n        from modules.video_processing.overlay import calibrate_scroll\n\n        with pytest.raises(Exception):\n            calibrate_scroll(tmp_path / \"nao_existe.png\", tmp_path / \"nao_existe.mid\")\n\n    def test_real(self, real_midi, real_png):\n        \"\"\"Integração com arquivos reais do projeto.\"\"\"\n        from modules.video_processing.overlay import calibrate_scroll\n\n        cal = calibrate_scroll(real_png, real_midi)\n        assert cal[\"px_per_sec\"] > 0\n        assert cal[\"first_note_px\"] < cal[\"last_note_px\"]\n        assert cal[\"png_width\"] > cal[\"png_height\"]  # scroll é horizontal\n\n\n# ── Testes da lógica do cursor ────────────────────────────────────────────────\n\nclass TestCursorLogica:\n    \"\"\"\n    Testa a lógica matemática do cursor sem invocar FFmpeg.\n    Usa os valores reais do projeto para garantir o comportamento correto.\n    \"\"\"\n\n    # Valores reais (do log de calibração)\n    FIRST_PX_S   = 34\n    SCROLL_CEIL  = 11360   # max_crop = scaled_w - vid_w\n    PX_PER_SEC_S = 66.7613\n    FIRST_NOTE_T = 0.3104\n    CURSOR_MAX   = 1272\n    FREEZE_T     = 169.96  # first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s\n\n    def _cx(self, t):\n        return _cursor_x(\n            t,\n            self.FIRST_PX_S,\n            self.PX_PER_SEC_S,\n            self.FIRST_NOTE_T,\n            self.SCROLL_CEIL,\n            self.CURSOR_MAX,\n        )\n\n    def test_cursor_zero_na_fase_scroll(self):\n        \"\"\"Antes de freeze_t o cursor deve estar em 0 (fixo à esquerda).\"\"\"\n        for t in [0, 1, 50, 100, 160, 169]:\n            assert self._cx(t) == pytest.approx(0.0, abs=1.0), \\\n                f\"cursor_x deveria ser 0 em t={t}s, got {self._cx(t):.1f}\"\n\n    def test_cursor_avanca_na_fase_final(self):\n        \"\"\"Após freeze_t o cursor deve aumentar monotonicamente.\"\"\"\n        t_vals = [170, 175, 180, 185, 188, 190]\n        cursors = [self._cx(t) for t in t_vals]\n        for i in range(1, len(cursors)):\n            assert cursors[i] >= cursors[i-1], \\\n                f\"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}\"\n\n    def test_cursor_positivo_na_fase_final(self):\n        \"\"\"Imediatamente após freeze_t o cursor deve ser > 0.\"\"\"\n        assert self._cx(self.FREEZE_T + 1) > 0\n\n    def test_cursor_nao_ultrapassa_cursor_max(self):\n        \"\"\"cursor_x nunca deve ultrapassar cursor_max.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) <= self.CURSOR_MAX + 0.1\n\n    def test_cursor_nao_negativo(self):\n        \"\"\"cursor_x nunca deve ser negativo.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) >= 0\n\n    def test_freeze_t_calculado_corretamente(self):\n        \"\"\"O momento de congelamento é first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s.\"\"\"\n        expected_freeze = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.FIRST_PX_S) / self.PX_PER_SEC_S\n        assert abs(expected_freeze - self.FREEZE_T) < 0.1\n\n\n# ── Testes de render (com mock do FFmpeg) ─────────────────────────────────────\n\nclass TestRender:\n    def _mock_video_info(self):\n        return {\"width\": 1280, \"height\": 720, \"duration\": 10.0, \"fps\": 30.0}\n\n    def _mock_calibrate(self):\n        return {\n            \"first_note_px\":   50,\n            \"last_note_px\":    3800,\n            \"first_note_time\": 0.5,\n            \"last_note_time\":  9.0,\n            \"px_per_sec\":      450.0,\n            \"png_width\":       4000,\n            \"png_height\":      240,\n            \"midi_duration\":   9.5,\n        }\n\n    def test_render_levanta_se_video_nao_existe(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        with pytest.raises(FileNotFoundError):\n            render(\n                video_path=tmp_path / \"nao_existe.mp4\",\n                scroll_png_path=scroll_png,\n                output_path=tmp_path / \"out.mp4\",\n                midi_path=midi_file,\n            )\n\n    def test_render_levanta_se_png_nao_existe(self, tmp_path, midi_file):\n        from modules.video_processing.overlay import render\n\n        # Cria um mp4 fake (apenas para passar a checagem de existência)\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n\n        with pytest.raises(FileNotFoundError):\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=tmp_path / \"nao_existe.png\",\n                output_path=tmp_path / \"out.mp4\",\n                midi_path=midi_file,\n            )\n\n    def test_render_cria_diretorio_de_saida(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"subdir\" / \"nested\" / \"out.mp4\"\n\n        # FFmpeg vai falhar (não é vídeo real), mas o diretório deve ser criado\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\") as mock_run:\n\n            fake_result = MagicMock()\n            fake_result.returncode = 0\n            fake_result.stdout = \"\"\n            fake_result.stderr = \"\"\n            # Faz o arquivo de saída \"aparecer\" para o stat()\n            mock_run.side_effect = lambda *a, **kw: (\n                output.parent.mkdir(parents=True, exist_ok=True),\n                output.write_bytes(b\"\\x00\" * 100),\n                fake_result\n            )[-1]\n\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        assert output.parent.exists()\n\n    def test_filtergraph_usa_scroll_ceil_igual_a_max_crop(self, tmp_path, midi_file, scroll_png):\n        \"\"\"\n        O crop_x e cursor_x devem usar scroll_ceil = max_crop, não last_px_s.\n        Garante que o cursor começa a avançar quando a tab para de rolar.\n        \"\"\"\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"out.mp4\"\n\n        captured_cmd = {}\n\n        def capture_run(cmd, **kwargs):\n            if \"ffmpeg\" in cmd[0]:\n                captured_cmd[\"filter_complex\"] = cmd[cmd.index(\"-filter_complex\") + 1]\n            result = MagicMock()\n            result.returncode = 0\n            result.stdout = \"\"\n            result.stderr = \"\"\n            output.write_bytes(b\"\\x00\" * 100)\n            return result\n\n        cal = self._mock_calibrate()\n        info = self._mock_video_info()\n\n        with patch(\"modules.video_processing.overlay._get_video_info\", return_value=info), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\", return_value=cal), \\\n             patch(\"subprocess.run\", side_effect=capture_run):\n\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        fc = captured_cmd.get(\"filter_complex\", \"\")\n        assert fc, \"filter_complex não foi capturado\"\n\n        # max_crop = scaled_w - vid_w\n        # scaled_w = int(4000 * (int(720*0.22)/240)) = int(4000 * (158/240))\n        tab_h    = int(720 * 0.22)   # 158\n        scale    = tab_h / 240\n        scaled_w = int(4000 * scale)\n        max_crop = max(0, scaled_w - 1280)\n\n        # O filtergraph deve conter max_crop como teto do crop\n        assert str(max_crop) in fc, \\\n            f\"scroll_ceil={max_crop} não encontrado no filtergraph:\\n{fc}\"\n\n    def test_filtergraph_contem_overlay_para_cursor(self, tmp_path, midi_file, scroll_png):\n        \"\"\"O cursor deve ser implementado via overlay, não drawbox.\"\"\"\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"out.mp4\"\n\n        captured_cmd = {}\n\n        def capture_run(cmd, **kwargs):\n            if \"ffmpeg\" in cmd[0]:\n                captured_cmd[\"filter_complex\"] = cmd[cmd.index(\"-filter_complex\") + 1]\n            result = MagicMock()\n            result.returncode = 0\n            result.stdout = \"\"\n            result.stderr = \"\"\n            output.write_bytes(b\"\\x00\" * 100)\n            return result\n\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\", side_effect=capture_run):\n\n            render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        fc = captured_cmd.get(\"filter_complex\", \"\")\n        assert \"overlay\" in fc\n        assert \"drawbox\" not in fc, \"drawbox estático não deve ser usado para o cursor\"\n\n    def test_render_retorna_path_do_output(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n        output = tmp_path / \"out.mp4\"\n\n        def mock_run(cmd, **kwargs):\n            result = MagicMock()\n            result.returncode = 0\n            result.stdout = \"\"\n            result.stderr = \"\"\n            output.write_bytes(b\"\\x00\" * 100)\n            return result\n\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\", side_effect=mock_run):\n\n            result = render(\n                video_path=fake_mp4,\n                scroll_png_path=scroll_png,\n                output_path=output,\n                midi_path=midi_file,\n            )\n\n        assert result == str(output)\n\n    def test_render_levanta_se_ffmpeg_falha(self, tmp_path, midi_file, scroll_png):\n        from modules.video_processing.overlay import render\n\n        fake_mp4 = tmp_path / \"video.mp4\"\n        fake_mp4.write_bytes(b\"\\x00\" * 10)\n\n        def mock_run(cmd, **kwargs):\n            result = MagicMock()\n            result.returncode = 1\n            result.stdout = \"\"\n            result.stderr = \"FFmpeg error simulado\"\n            return result\n\n        with patch(\"modules.video_processing.overlay._get_video_info\",\n                   return_value=self._mock_video_info()), \\\n             patch(\"modules.video_processing.overlay.calibrate_scroll\",\n                   return_value=self._mock_calibrate()), \\\n             patch(\"subprocess.run\", side_effect=mock_run):\n\n            with pytest.raises(RuntimeError, match=\"FFmpeg falhou\"):\n                render(\n                    video_path=fake_mp4,\n                    scroll_png_path=scroll_png,\n                    output_path=tmp_path / \"out.mp4\",\n                    midi_path=midi_file,\n                )"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "425b839f-7a39-4f72-ac35-aed1144dd3ff",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Fixes:\n\n1. `calibrate_scroll`: clamp SEARCH_LIMIT to w: `search_limit = min(SEARCH_LIMIT, w)`. Also the first-note scan and last-note scan use `range(w)` — fine. The IndexError at 400/100 comes from `range(SEARCH_LIMIT)` with 500. Fix that.\n\nBut also: the synthetic 400px test PNG — does calibrate still detect notes? Need to check the conftest scroll_png fixture (400×60, notes where?). The tests test first_note_px < last, times etc. With TAB block detection on the synthetic PNG: if no dense columns (>=15 dark per column), tab_block stays none → start 0, then first note detection: gap logic after tab_block_end=0... should still work. Let me check the fixture in conftest.\n\n2. render: `cal[\"tab_center_px\"]` → make robust: `tab_center_px = cal.get(\"tab_center_px\")`; if None, fallback. Also update `_mock_calibrate` to include tab_center_px? The user runs tests; I should update the test mock to include the key — that's updating tests to match new behavior, legitimate. But also make render robust? If mock provides the key, render works. But TestCursorLogica tests old cursor logic (freeze at 0) — they currently pass? They passed (107 passed includes them? They use local _cursor_x replica, independent of code). They're testing the OLD behavior (cursor 0 during scroll). Since behavior changed (cursor now at tab_center constant), those tests are stale. But they pass because they replicate old logic locally... wait _cursor_x replicates OLD python logic and tests assert against it — self-consistent, passes, but tests the wrong thing now. Should update to new logic. The user said \"tem testes falhando\" — fix the 11 failures; but also responsibly update the stale cursor tests to the new design. Hmm, but user may prefer minimal. The failing ones are the 11. The cursor logic tests pass but are now testing obsolete behavior — I should update them to the new design (cursor constant at tab_center during scroll, advancing after ceiling).\n\nLet me look at conftest for the scroll_png fixture to understand the synthetic PNG.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MDc4NzkzLCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Vou ver o fixture do PNG sintético no conftest:"
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_a8cc0787f1afdd1a",
+              "name": "grep",
+              "input": {
+                "path": "app/tests/conftest.py",
+                "pattern": "scroll_png|def |white|255"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "122afeb8-9d64-4e5b-a579-de1f7195df4d",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_a8cc0787f1afdd1a",
+              "content": [
+                {
+                  "kind": "json",
+                  "data": {
+                    "numMatches": 16,
+                    "numFiles": 1,
+                    "truncated": true,
+                    "results": [
+                      {
+                        "file": "/home/glauc/music_and_tabs/app/tests/conftest.py",
+                        "count": 16,
+                        "matches": [
+                          "29:def _make_minimal_midi(tmp_path: Path, filename: str = \"test.mid\") -> Path:",
+                          "39:    def var_len(value: int) -> bytes:",
+                          "48:    def ticks(seconds: float) -> int:",
+                          "60:    def note_events(pitch: int, onset_s: float, offset_s: float) -> bytes:",
+                          "84:def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_a8cc0787f1afdd1a": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "Grep": {
+                    "pattern": "scroll_png|def |white|255",
+                    "path": "app/tests/conftest.py",
+                    "include": null,
+                    "case_sensitive": null,
+                    "output_mode": null,
+                    "max_matches_per_file": null,
+                    "max_files": null,
+                    "max_total_lines": null,
+                    "max_depth": null
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Json": {
+                      "numMatches": 16,
+                      "numFiles": 1,
+                      "truncated": true,
+                      "results": [
+                        {
+                          "file": "/home/glauc/music_and_tabs/app/tests/conftest.py",
+                          "count": 16,
+                          "matches": [
+                            "29:def _make_minimal_midi(tmp_path: Path, filename: str = \"test.mid\") -> Path:",
+                            "39:    def var_len(value: int) -> bytes:",
+                            "48:    def ticks(seconds: float) -> int:",
+                            "60:    def note_events(pitch: int, onset_s: float, offset_s: float) -> bytes:",
+                            "84:def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "dd3f3f65-462a-4ef1-9da6-4b6095612f51",
+        "content": [
+          {
+            "kind": "text",
+            "data": ""
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_84f141746b5b8f50",
+              "name": "read",
+              "input": {
+                "limit": 90,
+                "offset": 84,
+                "operations": [
+                  {
+                    "mode": "Line",
+                    "path": "app/tests/conftest.py"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "bce2eb55-0dcc-41cf-a44f-3c601828dba6",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_84f141746b5b8f50",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "\"\"\"\nFixtures compartilhadas entre todos os testes do projeto.\n\nEstratégia:\n  - Arquivos reais (MIDI, PNG, MP4) ficam em tests/fixtures/ e são usados\n    nos testes de integração.\n  - Dados sintéticos são gerados em memória para testes unitários rápidos.\n  - tmp_path (fixture nativa do pytest) isola arquivos temporários por teste.\n\"\"\"\n\nimport io\nimport struct\nimport zipfile\nfrom pathlib import Path\n\nimport pytest\n\n\n# ── Caminhos para fixtures reais ──────────────────────────────────────────────\n\nFIXTURES_DIR = Path(__file__).parent / \"fixtures\"\nREAL_MIDI    = FIXTURES_DIR / \"conversa.mid\"\nREAL_PNG     = FIXTURES_DIR / \"conversa_tab_scroll.png\"\nREAL_MP4     = FIXTURES_DIR / \"conversa.mp4\"\n\n\n# ── Helpers para gerar fixtures sintéticas ───────────────────────────────────\n\ndef _make_minimal_midi(tmp_path: Path, filename: str = \"test.mid\") -> Path:\n    \"\"\"\n    Gera um arquivo MIDI válido e mínimo com duas notas:\n      nota 1: pitch=60 (C4), onset=1.0s, offset=1.5s\n      nota 2: pitch=64 (E4), onset=3.0s, offset=3.5s\n    Tempo: 500000 µs/beat (120 BPM), time division: 480 ticks/beat.\n    \"\"\"\n    ticks_per_beat = 480\n    tempo = 500000  # µs/beat → 120 BPM\n\n    def var_len(value: int) -> bytes:\n        \"\"\"Encoda um inteiro em formato MIDI variable-length.\"\"\"\n        result = [value & 0x7F]\n        value >>= 7\n        while value:\n            result.append((value & 0x7F) | 0x80)\n            value >>= 7\n        return bytes(reversed(result))\n\n    def ticks(seconds: float) -> int:\n        beats = seconds / (tempo / 1_000_000)\n        return int(beats * ticks_per_beat)\n\n    # Tempo meta-event: Set Tempo\n    tempo_event = (\n        b\"\\x00\"              # delta time = 0\n        b\"\\xff\\x51\\x03\"      # meta: Set Tempo, 3 bytes\n        + struct.pack(\">I\", tempo)[1:]  # 3 bytes big-endian\n    )\n\n    # Duas notas (note on/off)\n    def note_events(pitch: int, onset_s: float, offset_s: float) -> bytes:\n        on_tick  = ticks(onset_s)\n        off_tick = ticks(offset_s)\n        dur_tick = off_tick - on_tick\n        return (\n            var_len(on_tick)  + bytes([0x90, pitch, 100]) +  # Note On\n            var_len(dur_tick) + bytes([0x80, pitch, 0])       # Note Off\n        )\n\n    track_data = (\n        tempo_event\n        + note_events(60, 1.0, 1.5)\n        + note_events(64, 3.0, 3.5)\n        + b\"\\x00\\xff\\x2f\\x00\"  # End of Track\n    )\n\n    track_chunk = b\"MTrk\" + struct.pack(\">I\", len(track_data)) + track_data\n    header      = b\"MThd\" + struct.pack(\">I\", 6) + struct.pack(\">HHH\", 1, 1, ticks_per_beat)\n\n    path = tmp_path / filename\n    path.write_bytes(header + track_chunk)\n    return path\n\n\ndef _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,\n                      filename: str = \"scroll.png\") -> Path:\n    \"\"\"\n    Gera um PNG sintético simulando um scroll de tablatura:\n    fundo branco com pixels escuros em ~x=50 e ~x=350 (simulando notas).\n    Usa apenas stdlib — sem Pillow/numpy.\n    \"\"\"\n    import zlib\n\n    def pack_pixel(r, g, b):\n        return bytes([r, g, b])\n\n    rows = []\n    for y in range(height):\n        row = []\n        for x in range(width):\n            # Pixels escuros em duas colunas (simulam notas)\n            if x in range(48, 56) or x in range(348, 356):\n                row.extend([10, 10, 10])  # quase preto\n            else:\n                row.extend([255, 255, 255])  # branco\n        # PNG row: filtro 0 (None) + pixels RGB\n        rows.append(b\"\\x00\" + bytes(row))\n\n    raw = b\"\".join(rows)\n    compressed = zlib.compress(raw)\n\n    def chunk(name: bytes, data: bytes) -> bytes:\n        import binascii\n        c = name + data\n        return struct.pack(\">I\", len(data)) + c + struct.pack(\">I\", binascii.crc32(c) & 0xFFFFFFFF)\n\n    ihdr_data = struct.pack(\">IIBBBBB\", width, height, 8, 2, 0, 0, 0)\n    png = (\n        b\"\\x89PNG\\r\\n\\x1a\\n\"\n        + chunk(b\"IHDR\", ihdr_data)\n        + chunk(b\"IDAT\", compressed)\n        + chunk(b\"IEND\", b\"\")\n    )\n\n    path = tmp_path / filename\n    path.write_bytes(png)\n    return path\n\n\ndef _make_minimal_mscx() -> str:\n    \"\"\"Retorna um .mscx mínimo com StaffType stdNormal e StringData de 4 cordas.\"\"\"\n    return \"\"\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<museScore version=\"4.20\">\n  <Score>\n    <Staff id=\"1\">\n      <StaffType group=\"pitched\">\n        <name>stdNormal</name>\n      </StaffType>\n    </Staff>\n    <Part>\n      <Instrument>\n        <StringData>\n          <frets>19</frets>\n          <string>52</string>\n          <string>57</string>\n          <string>62</string>\n          <string>67</string>\n        </StringData>\n      </Instrument>\n    </Part>\n  </Score>\n</museScore>\"\"\"\n\n\ndef _make_minimal_mscz(tmp_path: Path, filename: str = \"test.mscz\") -> Path:\n    \"\"\"Empacota um .mscx mínimo em um .mscz (ZIP).\"\"\"\n    buf = io.BytesIO()\n    with zipfile.ZipFile(buf, \"w\", compression=zipfile.ZIP_DEFLATED) as zf:\n        zf.writestr(\"test.mscx\", _make_minimal_mscx())\n    path = tmp_path / filename\n    path.write_bytes(buf.getvalue())\n    return path\n\n\n# ── Fixtures pytest ───────────────────────────────────────────────────────────\n\n@pytest.fixture\ndef midi_file(tmp_path):\n    \"\"\"MIDI sintético com 2 notas, 120 BPM.\"\"\"\n    return _make_minimal_midi(tmp_path)\n\n\n@pytest.fixture\ndef scroll_png(tmp_path):\n    \"\"\"PNG sintético simulando scroll de tablatura (400×60px, notas em x≈50 e x≈350).\"\"\"\n    return _make_minimal_png(tmp_path)\n\n\n@pytest.fixture\ndef mscz_file(tmp_path):\n    \"\"\"Arquivo .mscz mínimo com StaffType pitched e StringData de 4 cordas.\"\"\"\n    return _make_minimal_mscz(tmp_path)\n\n\n@pytest.fixture\ndef real_midi():\n    \"\"\"MIDI real do projeto — pulado se ausente.\"\"\"\n    pytest.importorskip(\"pretty_midi\")  # garante que a lib está disponível\n    if not REAL_MIDI.exists():\n        pytest.skip(f\"Fixture real não encontrada: {REAL_MIDI}\")\n    return REAL_MIDI\n\n\n@pytest.fixture\ndef real_png():\n    \"\"\"PNG de scroll real do projeto — pulado se ausente.\"\"\"\n    if not REAL_PNG.exists():\n        pytest.skip(f\"Fixture real não encontrada: {REAL_PNG}\")\n    return REAL_PNG\n\n\n@pytest.fixture\ndef real_mp4():\n    \"\"\"MP4 real do projeto — pulado se ausente.\"\"\"\n    if not REAL_MP4.exists():\n        pytest.skip(f\"Fixture real não encontrada: {REAL_MP4}\")\n    return REAL_MP4"
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_84f141746b5b8f50": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileRead": {
+                    "operations": [
+                      {
+                        "mode": "Line",
+                        "path": "app/tests/conftest.py",
+                        "limit": null,
+                        "offset": null
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "\"\"\"\nFixtures compartilhadas entre todos os testes do projeto.\n\nEstratégia:\n  - Arquivos reais (MIDI, PNG, MP4) ficam em tests/fixtures/ e são usados\n    nos testes de integração.\n  - Dados sintéticos são gerados em memória para testes unitários rápidos.\n  - tmp_path (fixture nativa do pytest) isola arquivos temporários por teste.\n\"\"\"\n\nimport io\nimport struct\nimport zipfile\nfrom pathlib import Path\n\nimport pytest\n\n\n# ── Caminhos para fixtures reais ──────────────────────────────────────────────\n\nFIXTURES_DIR = Path(__file__).parent / \"fixtures\"\nREAL_MIDI    = FIXTURES_DIR / \"conversa.mid\"\nREAL_PNG     = FIXTURES_DIR / \"conversa_tab_scroll.png\"\nREAL_MP4     = FIXTURES_DIR / \"conversa.mp4\"\n\n\n# ── Helpers para gerar fixtures sintéticas ───────────────────────────────────\n\ndef _make_minimal_midi(tmp_path: Path, filename: str = \"test.mid\") -> Path:\n    \"\"\"\n    Gera um arquivo MIDI válido e mínimo com duas notas:\n      nota 1: pitch=60 (C4), onset=1.0s, offset=1.5s\n      nota 2: pitch=64 (E4), onset=3.0s, offset=3.5s\n    Tempo: 500000 µs/beat (120 BPM), time division: 480 ticks/beat.\n    \"\"\"\n    ticks_per_beat = 480\n    tempo = 500000  # µs/beat → 120 BPM\n\n    def var_len(value: int) -> bytes:\n        \"\"\"Encoda um inteiro em formato MIDI variable-length.\"\"\"\n        result = [value & 0x7F]\n        value >>= 7\n        while value:\n            result.append((value & 0x7F) | 0x80)\n            value >>= 7\n        return bytes(reversed(result))\n\n    def ticks(seconds: float) -> int:\n        beats = seconds / (tempo / 1_000_000)\n        return int(beats * ticks_per_beat)\n\n    # Tempo meta-event: Set Tempo\n    tempo_event = (\n        b\"\\x00\"              # delta time = 0\n        b\"\\xff\\x51\\x03\"      # meta: Set Tempo, 3 bytes\n        + struct.pack(\">I\", tempo)[1:]  # 3 bytes big-endian\n    )\n\n    # Duas notas (note on/off)\n    def note_events(pitch: int, onset_s: float, offset_s: float) -> bytes:\n        on_tick  = ticks(onset_s)\n        off_tick = ticks(offset_s)\n        dur_tick = off_tick - on_tick\n        return (\n            var_len(on_tick)  + bytes([0x90, pitch, 100]) +  # Note On\n            var_len(dur_tick) + bytes([0x80, pitch, 0])       # Note Off\n        )\n\n    track_data = (\n        tempo_event\n        + note_events(60, 1.0, 1.5)\n        + note_events(64, 3.0, 3.5)\n        + b\"\\x00\\xff\\x2f\\x00\"  # End of Track\n    )\n\n    track_chunk = b\"MTrk\" + struct.pack(\">I\", len(track_data)) + track_data\n    header      = b\"MThd\" + struct.pack(\">I\", 6) + struct.pack(\">HHH\", 1, 1, ticks_per_beat)\n\n    path = tmp_path / filename\n    path.write_bytes(header + track_chunk)\n    return path\n\n\ndef _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,\n                      filename: str = \"scroll.png\") -> Path:\n    \"\"\"\n    Gera um PNG sintético simulando um scroll de tablatura:\n    fundo branco com pixels escuros em ~x=50 e ~x=350 (simulando notas).\n    Usa apenas stdlib — sem Pillow/numpy.\n    \"\"\"\n    import zlib\n\n    def pack_pixel(r, g, b):\n        return bytes([r, g, b])\n\n    rows = []\n    for y in range(height):\n        row = []\n        for x in range(width):\n            # Pixels escuros em duas colunas (simulam notas)\n            if x in range(48, 56) or x in range(348, 356):\n                row.extend([10, 10, 10])  # quase preto\n            else:\n                row.extend([255, 255, 255])  # branco\n        # PNG row: filtro 0 (None) + pixels RGB\n        rows.append(b\"\\x00\" + bytes(row))\n\n    raw = b\"\".join(rows)\n    compressed = zlib.compress(raw)\n\n    def chunk(name: bytes, data: bytes) -> bytes:\n        import binascii\n        c = name + data\n        return struct.pack(\">I\", len(data)) + c + struct.pack(\">I\", binascii.crc32(c) & 0xFFFFFFFF)\n\n    ihdr_data = struct.pack(\">IIBBBBB\", width, height, 8, 2, 0, 0, 0)\n    png = (\n        b\"\\x89PNG\\r\\n\\x1a\\n\"\n        + chunk(b\"IHDR\", ihdr_data)\n        + chunk(b\"IDAT\", compressed)\n        + chunk(b\"IEND\", b\"\")\n    )\n\n    path = tmp_path / filename\n    path.write_bytes(png)\n    return path\n\n\ndef _make_minimal_mscx() -> str:\n    \"\"\"Retorna um .mscx mínimo com StaffType stdNormal e StringData de 4 cordas.\"\"\"\n    return \"\"\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<museScore version=\"4.20\">\n  <Score>\n    <Staff id=\"1\">\n      <StaffType group=\"pitched\">\n        <name>stdNormal</name>\n      </StaffType>\n    </Staff>\n    <Part>\n      <Instrument>\n        <StringData>\n          <frets>19</frets>\n          <string>52</string>\n          <string>57</string>\n          <string>62</string>\n          <string>67</string>\n        </StringData>\n      </Instrument>\n    </Part>\n  </Score>\n</museScore>\"\"\"\n\n\ndef _make_minimal_mscz(tmp_path: Path, filename: str = \"test.mscz\") -> Path:\n    \"\"\"Empacota um .mscx mínimo em um .mscz (ZIP).\"\"\"\n    buf = io.BytesIO()\n    with zipfile.ZipFile(buf, \"w\", compression=zipfile.ZIP_DEFLATED) as zf:\n        zf.writestr(\"test.mscx\", _make_minimal_mscx())\n    path = tmp_path / filename\n    path.write_bytes(buf.getvalue())\n    return path\n\n\n# ── Fixtures pytest ───────────────────────────────────────────────────────────\n\n@pytest.fixture\ndef midi_file(tmp_path):\n    \"\"\"MIDI sintético com 2 notas, 120 BPM.\"\"\"\n    return _make_minimal_midi(tmp_path)\n\n\n@pytest.fixture\ndef scroll_png(tmp_path):\n    \"\"\"PNG sintético simulando scroll de tablatura (400×60px, notas em x≈50 e x≈350).\"\"\"\n    return _make_minimal_png(tmp_path)\n\n\n@pytest.fixture\ndef mscz_file(tmp_path):\n    \"\"\"Arquivo .mscz mínimo com StaffType pitched e StringData de 4 cordas.\"\"\"\n    return _make_minimal_mscz(tmp_path)\n\n\n@pytest.fixture\ndef real_midi():\n    \"\"\"MIDI real do projeto — pulado se ausente.\"\"\"\n    pytest.importorskip(\"pretty_midi\")  # garante que a lib está disponível\n    if not REAL_MIDI.exists():\n        pytest.skip(f\"Fixture real não encontrada: {REAL_MIDI}\")\n    return REAL_MIDI\n\n\n@pytest.fixture\ndef real_png():\n    \"\"\"PNG de scroll real do projeto — pulado se ausente.\"\"\"\n    if not REAL_PNG.exists():\n        pytest.skip(f\"Fixture real não encontrada: {REAL_PNG}\")\n    return REAL_PNG\n\n\n@pytest.fixture\ndef real_mp4():\n    \"\"\"MP4 real do projeto — pulado se ausente.\"\"\"\n    if not REAL_MP4.exists():\n        pytest.skip(f\"Fixture real não encontrada: {REAL_MP4}\")\n    return REAL_MP4"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "2234a83a-1161-43d3-9c72-5a8178b6bccd",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Now fix:\n\n1. `calibrate_scroll`: `search_limit = min(500, w)`. Synthetic PNG 400px wide: dark columns at x=48..55 (60 rows dark → dense ≥15! These columns have 60 dark pixels each, so they'd be detected as \"TAB block\"!). tab_block_start=48, tab_block_end=55, tab_center=51. Then first-note detection: scan from 56 for gap of dark==0 then dark≥3: columns 56..347 are 0 → gap started at 56; at x=348 dark=60 → first_note_px=348. Then last = 355. first(348) < last(355) ✓. px_per_sec = (355-348)/(5.0-1.0) = 7/4 = 1.75 > 0 ✓. But wait — the first note (x=48) is now treated as the TAB block! first_note_time=1.0 in MIDI but PNG anchor at 348. That's just fixture semantics; tests only assert keys, first<last, px_per_sec>0, dims, times. All fine.\n\nHmm, but the test \"test_tempos_do_midi_corretos\": first_note_time 1.0 ✓ (from MIDI). OK.\n\n2. `render`: make it tolerant: `tab_center_px = cal.get(\"tab_center_px\", ...)` — but better to also update `_mock_calibrate` in tests to include it. Do both: fallback in code (defensive) + add key to mock. Fallback when missing: derive as `max(0, first_note_px // 2)`? For the mock: first_note_px=50 → tab_center 25. And lead = 50*scale... Actually simplest robust fallback: `cal.get(\"tab_center_px\")` or `first_note_px // 2`. Hmm, but semantics: without TAB info, cursor starts mid-way between 0 and first note. Acceptable default.\n\nAlso the white-PNG test (no notes): search over min(500, w=100) → no dense cols → tab_block_start 0, tab_block_end 0; first-note scan from 1: all white, gap_started never (dark==0 → gap_started=True actually! dark==0 for all columns → gap_started=True; then dark>=3 never → first_note_px None → RuntimeError \"notas\" ✓.\n\n3. Update TestCursorLogica to the new behavior, and its helper `_cursor_x`, since old logic is obsolete. New logic:\n\n```\ndef _cursor_x(t, first_px_s, tab_center_s, lead_px, px_per_sec_s, first_note_t, scroll_ceil, cursor_max):\n    note_x = first_px_s + px_per_sec_s*(t - first_note_t)\n    crop = min(max(0, lead_px + px_per_sec_s*(t - first_note_t)), scroll_ceil)\n    return min(max(note_x - crop, tab_center_s), cursor_max)\n```\n\nRewrite those tests: cursor == tab_center during scroll phase; advances after ceiling; bounded; non-negative. The class constants are old (FIRST_PX_S=34 etc. from an old log). I'll rewrite with new real values: first_px_s=303, tab_center_s=225, lead=78, p_s=117.9, tf=3.97, scroll_ceil=17040, cursor_max=1912. Freeze/ceiling time = tf + (scroll_ceil - lead)/p_s = 3.97 + 16962/117.9 ≈ 148.0.\n\nUpdate tests:\n- test_cursor_tab_durante_scroll: for t in [0,1,3,5,50,100,147] cursor == 225.\n- test_cursor_avanca_na_fase_final: t in [148,150,155,160,161.5] monotonic increasing.\n- test_cursor_positivo_na_fase_final: cursor > 225 after ceiling.\n- bounded by cursor_max, non-negative.\n- ceiling time computed correctly: first_note_t + (scroll_ceil - lead)/p_s.\n\nAlso update `_mock_calibrate` to include \"tab_center_px\": e.g. 25.\n\nAlso the module docstring's \"cursor dourado fixo na borda esquerda\" — outdated; minor, could update but optional. I'll update it briefly.\n\nAlso render fallback: implement.\n\nLet me make the edits.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MTAwMzg3LCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Entendi as duas falhas. Corrijo:\n\n1. `calibrate_scroll` varre até 500px fixos — estoura em PNGs de teste de 400/100px.\n2. `render` exige a chave nova `tab_center_px`, que o mock dos testes não tem."
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_96bdaef665dba91b",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "    # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas\n    # Nunca varre além da largura real do PNG (fixtures de teste são estreitas)\n    search_limit = min(500, w)   # px: o bloco TAB nunca passa disso\n\n    tab_block_start = None\n    tab_block_end = 0\n    for x in range(search_limit):",
+                "oldStr": "    # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas\n    SEARCH_LIMIT        = 500  # px: o bloco TAB nunca passa disso\n\n    tab_block_start = None\n    tab_block_end = 0\n    for x in range(SEARCH_LIMIT):",
+                "path": "app/modules/video_processing/overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "f0c6de1e-418c-4c3c-a8db-15e001aba3d2",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_96bdaef665dba91b",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/modules/video_processing/overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_96bdaef665dba91b": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/modules/video_processing/overlay.py",
+                    "oldStr": "    # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas\n    SEARCH_LIMIT        = 500  # px: o bloco TAB nunca passa disso\n\n    tab_block_start = None\n    tab_block_end = 0\n    for x in range(SEARCH_LIMIT):",
+                    "newStr": "    # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas\n    # Nunca varre além da largura real do PNG (fixtures de teste são estreitas)\n    search_limit = min(500, w)   # px: o bloco TAB nunca passa disso\n\n    tab_block_start = None\n    tab_block_end = 0\n    for x in range(search_limit):",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/modules/video_processing/overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "4ebdd49d-178c-48d8-b6ac-7591466150f6",
+        "content": [
+          {
+            "kind": "text",
+            "data": ""
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_8a970bd73532e1a0",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "    if tab_block_start is None:\n        tab_block_start = 0\n\n    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo.\n    # Se o PNG não tem bloco TAB denso (fixture sintética), o centro é 0\n    # e a primeira nota assume o papel da âncora.\n    tab_center_px = (tab_block_start + tab_block_end) // 2",
+                "oldStr": "    if tab_block_start is None:\n        tab_block_start = 0\n\n    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo\n    tab_center_px = (tab_block_start + tab_block_end) // 2",
+                "path": "app/modules/video_processing/overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "7ea95d27-fb0a-442d-9aa8-4e94848a7f0e",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_8a970bd73532e1a0",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/modules/video_processing/overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_8a970bd73532e1a0": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/modules/video_processing/overlay.py",
+                    "oldStr": "    if tab_block_start is None:\n        tab_block_start = 0\n\n    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo\n    tab_center_px = (tab_block_start + tab_block_end) // 2",
+                    "newStr": "    if tab_block_start is None:\n        tab_block_start = 0\n\n    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo.\n    # Se o PNG não tem bloco TAB denso (fixture sintética), o centro é 0\n    # e a primeira nota assume o papel da âncora.\n    tab_center_px = (tab_block_start + tab_block_end) // 2",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/modules/video_processing/overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "2e2c0ade-927d-4fed-b4ae-844c08d66e75",
+        "content": [
+          {
+            "kind": "text",
+            "data": "Agora o `render`, com fallback caso a calibração não forneça `tab_center_px` (robustez para mocks/versões antigas do dict):"
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_a7b2daf8fcbfb8f2",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "    cal = calibrate_scroll(scroll_png_path, midi_path)\n    png_w         = cal[\"png_width\"]\n    png_h         = cal[\"png_height\"]\n    first_note_px = cal[\"first_note_px\"]\n    first_note_t  = cal[\"first_note_time\"]\n    px_per_sec    = cal[\"px_per_sec\"]\n    # Fallback: sem bloco TAB detectado, o cursor inicia no meio do caminho\n    # entre a borda esquerda e a 1ª nota.\n    tab_center_px = cal.get(\"tab_center_px\", max(0, first_note_px // 2))",
+                "oldStr": "    cal = calibrate_scroll(scroll_png_path, midi_path)\n    png_w         = cal[\"png_width\"]\n    png_h         = cal[\"png_height\"]\n    first_note_px = cal[\"first_note_px\"]\n    first_note_t  = cal[\"first_note_time\"]\n    px_per_sec    = cal[\"px_per_sec\"]\n    tab_center_px = cal[\"tab_center_px\"]",
+                "path": "app/modules/video_processing/overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "1081d375-723b-4f46-8495-5a7d4c319566",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_a7b2daf8fcbfb8f2",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/modules/video_processing/overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_a7b2daf8fcbfb8f2": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/modules/video_processing/overlay.py",
+                    "oldStr": "    cal = calibrate_scroll(scroll_png_path, midi_path)\n    png_w         = cal[\"png_width\"]\n    png_h         = cal[\"png_height\"]\n    first_note_px = cal[\"first_note_px\"]\n    first_note_t  = cal[\"first_note_time\"]\n    px_per_sec    = cal[\"px_per_sec\"]\n    tab_center_px = cal[\"tab_center_px\"]",
+                    "newStr": "    cal = calibrate_scroll(scroll_png_path, midi_path)\n    png_w         = cal[\"png_width\"]\n    png_h         = cal[\"png_height\"]\n    first_note_px = cal[\"first_note_px\"]\n    first_note_t  = cal[\"first_note_time\"]\n    px_per_sec    = cal[\"px_per_sec\"]\n    # Fallback: sem bloco TAB detectado, o cursor inicia no meio do caminho\n    # entre a borda esquerda e a 1ª nota.\n    tab_center_px = cal.get(\"tab_center_px\", max(0, first_note_px // 2))",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/modules/video_processing/overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "2b72b931-041a-4e48-b34b-136848f60fda",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Wait — the KeyError was because the mocked calibrate returns a dict WITHOUT tab_center_px and `cal[\"tab_center_px\"]` raises. The .get fallback fixes it. But hold on: for the mock, first_note_px=50, fallback tab_center = 25. first_px_s etc. computed; lead = 50*scale - 25*scale... fine, render proceeds.\n\nNow update the test file: `_mock_calibrate` add tab_center_px (better explicit), and rewrite TestCursorLogica to new behavior. Also `_cursor_x` helper.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MTY0NzMyLCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Agora atualizo os testes: adiciono `tab_center_px` no mock e reescrevo a classe `TestCursorLogica`, que testava a lógica antiga do cursor (fase de freeze em 0) e agora está defasada:"
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_9c2048db987f8b1c",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "# ── Helpers locais ────────────────────────────────────────────────────────────\n\ndef _cursor_x(t, first_px_s, tab_center_s, lead_px, px_per_sec_s,\n              first_note_t, scroll_ceil, cursor_max):\n    \"\"\"Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.\n\n    Novo desenho: o cursor inicia sobre o centro do texto TAB e a nota\n    corrente rola sempre sob ele (crop ancorado por lead_px). Quando o crop\n    atinge o teto (scroll_ceil), o cursor avança para a direita até o fim.\n    \"\"\"\n    note_x = first_px_s + px_per_sec_s * (t - first_note_t)\n    crop_x = min(max(0, lead_px + px_per_sec_s * (t - first_note_t)), scroll_ceil)\n    return min(max(note_x - crop_x, tab_center_s), cursor_max)",
+                "oldStr": "# ── Helpers locais ────────────────────────────────────────────────────────────\n\ndef _cursor_x(t, first_px_s, px_per_sec_s, first_note_t, scroll_ceil, cursor_max):\n    \"\"\"Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.\"\"\"\n    note_x  = first_px_s + px_per_sec_s * (t - first_note_t)\n    crop_x  = min(max(first_px_s, note_x), scroll_ceil)\n    return min(max(0.0, note_x - crop_x), cursor_max)",
+                "path": "app/tests/test_overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "aa25a0ea-03a3-4c06-9cc0-9f5ba505fcd6",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_9c2048db987f8b1c",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_9c2048db987f8b1c": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/tests/test_overlay.py",
+                    "oldStr": "# ── Helpers locais ────────────────────────────────────────────────────────────\n\ndef _cursor_x(t, first_px_s, px_per_sec_s, first_note_t, scroll_ceil, cursor_max):\n    \"\"\"Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.\"\"\"\n    note_x  = first_px_s + px_per_sec_s * (t - first_note_t)\n    crop_x  = min(max(first_px_s, note_x), scroll_ceil)\n    return min(max(0.0, note_x - crop_x), cursor_max)",
+                    "newStr": "# ── Helpers locais ────────────────────────────────────────────────────────────\n\ndef _cursor_x(t, first_px_s, tab_center_s, lead_px, px_per_sec_s,\n              first_note_t, scroll_ceil, cursor_max):\n    \"\"\"Replica a lógica Python de cursor_x para verificar sem invocar FFmpeg.\n\n    Novo desenho: o cursor inicia sobre o centro do texto TAB e a nota\n    corrente rola sempre sob ele (crop ancorado por lead_px). Quando o crop\n    atinge o teto (scroll_ceil), o cursor avança para a direita até o fim.\n    \"\"\"\n    note_x = first_px_s + px_per_sec_s * (t - first_note_t)\n    crop_x = min(max(0, lead_px + px_per_sec_s * (t - first_note_t)), scroll_ceil)\n    return min(max(note_x - crop_x, tab_center_s), cursor_max)",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "615c96dd-bb36-48f9-bf07-29e10278dfff",
+        "content": [
+          {
+            "kind": "text",
+            "data": ""
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_bc539e94d71145c1",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "class TestCursorLogica:\n    \"\"\"\n    Testa a lógica matemática do cursor sem invocar FFmpeg.\n    Usa os valores reais do projeto para garantir o comportamento correto.\n\n    Novo desenho (playhead ancorado no TAB):\n      - cursor inicia sobre o centro do texto TAB e permanece lá enquanto a\n        faixa rola (a nota corrente desliza sempre sob ele)\n      - quando o crop atinge o teto (fim da faixa), o cursor avança para a\n        direita acompanhando as notas até o fim da imagem\n      - não existe salto: a expressão é contínua em t\n    \"\"\"\n\n    # Valores reais (calibração + geometria do render 1920×1080, tab 22%)\n    FIRST_PX_S   = 303\n    TAB_CENTER_S = 225\n    LEAD_PX      = 78          # first_px_s - tab_center_s\n    PX_PER_SEC_S = 117.9\n    FIRST_NOTE_T = 3.97\n    SCROLL_CEIL  = 17040\n    CURSOR_MAX   = 1912\n    # instante em que o crop trava no teto:\n    CEIL_T = FIRST_NOTE_T + (SCROLL_CEIL - LEAD_PX) / PX_PER_SEC_S  # ≈ 148s\n\n    def _cx(self, t):\n        return _cursor_x(\n            t,\n            self.FIRST_PX_S,\n            self.TAB_CENTER_S,\n            self.LEAD_PX,\n            self.PX_PER_SEC_S,\n            self.FIRST_NOTE_T,\n            self.SCROLL_CEIL,\n            self.CURSOR_MAX,\n        )\n\n    def test_cursor_sobre_o_tab_durante_a_musica(self):\n        \"\"\"Do início ao fim da rolagem o cursor fica no centro do TAB.\"\"\"\n        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, 147.9]:\n            assert self._cx(t) == pytest.approx(self.TAB_CENTER_S, abs=1.0), \\\n                f\"cursor deveria estar no TAB (x={self.TAB_CENTER_S}) em t={t}s, got {self._cx(t):.1f}\"\n\n    def test_cursor_continuo_na_transicao_da_musica(self):\n        \"\"\"Sem salto: valores em t consecutivos diferem no máximo px_per_sec*dt.\"\"\"\n        t = self.FIRST_NOTE_T\n        prev = self._cx(t - 1.0)\n        for dt in [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 1.0]:\n            cur = self._cx(t)\n            assert cur - prev <= self.PX_PER_SEC_S * 0.25 + 1.0, \\\n                f\"salto detectado: {prev:.1f} → {cur:.1f} em t={t}s\"\n            prev = cur\n            t += dt\n\n    def test_cursor_avanca_na_fase_final(self):\n        \"\"\"Após o crop travar no teto, o cursor avança monotonicamente.\"\"\"\n        t_vals = [self.CEIL_T, 150, 155, 160, 161.55, 165]\n        cursors = [self._cx(t) for t in t_vals]\n        for i in range(1, len(cursors)):\n            assert cursors[i] >= cursors[i-1], \\\n                f\"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}\"\n\n    def test_cursor_ultrapassa_o_tab_na_fase_final(self):\n        \"\"\"Imediatamente após o teto, o cursor já saiu do centro do TAB.\"\"\"\n        assert self._cx(self.CEIL_T + 1) > self.TAB_CENTER_S\n\n    def test_cursor_nao_ultrapassa_cursor_max(self):\n        \"\"\"cursor_x nunca deve ultrapassar cursor_max.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) <= self.CURSOR_MAX + 0.1\n\n    def test_cursor_nao_negativo(self):\n        \"\"\"cursor_x nunca deve ser negativo.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) >= 0\n\n    def test_ceil_t_calculado_corretamente(self):\n        \"\"\"O teto é atingido em first_note_t + (scroll_ceil - lead)/px_per_sec.\"\"\"\n        expected_ceil = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.LEAD_PX) / self.PX_PER_SEC_S\n        assert abs(expected_ceil - self.CEIL_T) < 0.1",
+                "oldStr": "class TestCursorLogica:\n    \"\"\"\n    Testa a lógica matemática do cursor sem invocar FFmpeg.\n    Usa os valores reais do projeto para garantir o comportamento correto.\n    \"\"\"\n\n    # Valores reais (do log de calibração)\n    FIRST_PX_S   = 34\n    SCROLL_CEIL  = 11360   # max_crop = scaled_w - vid_w\n    PX_PER_SEC_S = 66.7613\n    FIRST_NOTE_T = 0.3104\n    CURSOR_MAX   = 1272\n    FREEZE_T     = 169.96  # first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s\n\n    def _cx(self, t):\n        return _cursor_x(\n            t,\n            self.FIRST_PX_S,\n            self.PX_PER_SEC_S,\n            self.FIRST_NOTE_T,\n            self.SCROLL_CEIL,\n            self.CURSOR_MAX,\n        )\n\n    def test_cursor_zero_na_fase_scroll(self):\n        \"\"\"Antes de freeze_t o cursor deve estar em 0 (fixo à esquerda).\"\"\"\n        for t in [0, 1, 50, 100, 160, 169]:\n            assert self._cx(t) == pytest.approx(0.0, abs=1.0), \\\n                f\"cursor_x deveria ser 0 em t={t}s, got {self._cx(t):.1f}\"\n\n    def test_cursor_avanca_na_fase_final(self):\n        \"\"\"Após freeze_t o cursor deve aumentar monotonicamente.\"\"\"\n        t_vals = [170, 175, 180, 185, 188, 190]\n        cursors = [self._cx(t) for t in t_vals]\n        for i in range(1, len(cursors)):\n            assert cursors[i] >= cursors[i-1], \\\n                f\"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}\"\n\n    def test_cursor_positivo_na_fase_final(self):\n        \"\"\"Imediatamente após freeze_t o cursor deve ser > 0.\"\"\"\n        assert self._cx(self.FREEZE_T + 1) > 0\n\n    def test_cursor_nao_ultrapassa_cursor_max(self):\n        \"\"\"cursor_x nunca deve ultrapassar cursor_max.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) <= self.CURSOR_MAX + 0.1\n\n    def test_cursor_nao_negativo(self):\n        \"\"\"cursor_x nunca deve ser negativo.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) >= 0\n\n    def test_freeze_t_calculado_corretamente(self):\n        \"\"\"O momento de congelamento é first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s.\"\"\"\n        expected_freeze = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.FIRST_PX_S) / self.PX_PER_SEC_S\n        assert abs(expected_freeze - self.FREEZE_T) < 0.1",
+                "path": "app/tests/test_overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "78a3b0f5-bc95-4014-b79f-a23abfb41e26",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_bc539e94d71145c1",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_bc539e94d71145c1": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/tests/test_overlay.py",
+                    "oldStr": "class TestCursorLogica:\n    \"\"\"\n    Testa a lógica matemática do cursor sem invocar FFmpeg.\n    Usa os valores reais do projeto para garantir o comportamento correto.\n    \"\"\"\n\n    # Valores reais (do log de calibração)\n    FIRST_PX_S   = 34\n    SCROLL_CEIL  = 11360   # max_crop = scaled_w - vid_w\n    PX_PER_SEC_S = 66.7613\n    FIRST_NOTE_T = 0.3104\n    CURSOR_MAX   = 1272\n    FREEZE_T     = 169.96  # first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s\n\n    def _cx(self, t):\n        return _cursor_x(\n            t,\n            self.FIRST_PX_S,\n            self.PX_PER_SEC_S,\n            self.FIRST_NOTE_T,\n            self.SCROLL_CEIL,\n            self.CURSOR_MAX,\n        )\n\n    def test_cursor_zero_na_fase_scroll(self):\n        \"\"\"Antes de freeze_t o cursor deve estar em 0 (fixo à esquerda).\"\"\"\n        for t in [0, 1, 50, 100, 160, 169]:\n            assert self._cx(t) == pytest.approx(0.0, abs=1.0), \\\n                f\"cursor_x deveria ser 0 em t={t}s, got {self._cx(t):.1f}\"\n\n    def test_cursor_avanca_na_fase_final(self):\n        \"\"\"Após freeze_t o cursor deve aumentar monotonicamente.\"\"\"\n        t_vals = [170, 175, 180, 185, 188, 190]\n        cursors = [self._cx(t) for t in t_vals]\n        for i in range(1, len(cursors)):\n            assert cursors[i] >= cursors[i-1], \\\n                f\"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}\"\n\n    def test_cursor_positivo_na_fase_final(self):\n        \"\"\"Imediatamente após freeze_t o cursor deve ser > 0.\"\"\"\n        assert self._cx(self.FREEZE_T + 1) > 0\n\n    def test_cursor_nao_ultrapassa_cursor_max(self):\n        \"\"\"cursor_x nunca deve ultrapassar cursor_max.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) <= self.CURSOR_MAX + 0.1\n\n    def test_cursor_nao_negativo(self):\n        \"\"\"cursor_x nunca deve ser negativo.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) >= 0\n\n    def test_freeze_t_calculado_corretamente(self):\n        \"\"\"O momento de congelamento é first_note_t + (scroll_ceil - first_px_s) / px_per_sec_s.\"\"\"\n        expected_freeze = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.FIRST_PX_S) / self.PX_PER_SEC_S\n        assert abs(expected_freeze - self.FREEZE_T) < 0.1",
+                    "newStr": "class TestCursorLogica:\n    \"\"\"\n    Testa a lógica matemática do cursor sem invocar FFmpeg.\n    Usa os valores reais do projeto para garantir o comportamento correto.\n\n    Novo desenho (playhead ancorado no TAB):\n      - cursor inicia sobre o centro do texto TAB e permanece lá enquanto a\n        faixa rola (a nota corrente desliza sempre sob ele)\n      - quando o crop atinge o teto (fim da faixa), o cursor avança para a\n        direita acompanhando as notas até o fim da imagem\n      - não existe salto: a expressão é contínua em t\n    \"\"\"\n\n    # Valores reais (calibração + geometria do render 1920×1080, tab 22%)\n    FIRST_PX_S   = 303\n    TAB_CENTER_S = 225\n    LEAD_PX      = 78          # first_px_s - tab_center_s\n    PX_PER_SEC_S = 117.9\n    FIRST_NOTE_T = 3.97\n    SCROLL_CEIL  = 17040\n    CURSOR_MAX   = 1912\n    # instante em que o crop trava no teto:\n    CEIL_T = FIRST_NOTE_T + (SCROLL_CEIL - LEAD_PX) / PX_PER_SEC_S  # ≈ 148s\n\n    def _cx(self, t):\n        return _cursor_x(\n            t,\n            self.FIRST_PX_S,\n            self.TAB_CENTER_S,\n            self.LEAD_PX,\n            self.PX_PER_SEC_S,\n            self.FIRST_NOTE_T,\n            self.SCROLL_CEIL,\n            self.CURSOR_MAX,\n        )\n\n    def test_cursor_sobre_o_tab_durante_a_musica(self):\n        \"\"\"Do início ao fim da rolagem o cursor fica no centro do TAB.\"\"\"\n        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, 147.9]:\n            assert self._cx(t) == pytest.approx(self.TAB_CENTER_S, abs=1.0), \\\n                f\"cursor deveria estar no TAB (x={self.TAB_CENTER_S}) em t={t}s, got {self._cx(t):.1f}\"\n\n    def test_cursor_continuo_na_transicao_da_musica(self):\n        \"\"\"Sem salto: valores em t consecutivos diferem no máximo px_per_sec*dt.\"\"\"\n        t = self.FIRST_NOTE_T\n        prev = self._cx(t - 1.0)\n        for dt in [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 1.0]:\n            cur = self._cx(t)\n            assert cur - prev <= self.PX_PER_SEC_S * 0.25 + 1.0, \\\n                f\"salto detectado: {prev:.1f} → {cur:.1f} em t={t}s\"\n            prev = cur\n            t += dt\n\n    def test_cursor_avanca_na_fase_final(self):\n        \"\"\"Após o crop travar no teto, o cursor avança monotonicamente.\"\"\"\n        t_vals = [self.CEIL_T, 150, 155, 160, 161.55, 165]\n        cursors = [self._cx(t) for t in t_vals]\n        for i in range(1, len(cursors)):\n            assert cursors[i] >= cursors[i-1], \\\n                f\"cursor deveria avançar: t={t_vals[i-1]}→{t_vals[i]}, {cursors[i-1]:.1f}→{cursors[i]:.1f}\"\n\n    def test_cursor_ultrapassa_o_tab_na_fase_final(self):\n        \"\"\"Imediatamente após o teto, o cursor já saiu do centro do TAB.\"\"\"\n        assert self._cx(self.CEIL_T + 1) > self.TAB_CENTER_S\n\n    def test_cursor_nao_ultrapassa_cursor_max(self):\n        \"\"\"cursor_x nunca deve ultrapassar cursor_max.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) <= self.CURSOR_MAX + 0.1\n\n    def test_cursor_nao_negativo(self):\n        \"\"\"cursor_x nunca deve ser negativo.\"\"\"\n        for t in range(0, 200, 5):\n            assert self._cx(t) >= 0\n\n    def test_ceil_t_calculado_corretamente(self):\n        \"\"\"O teto é atingido em first_note_t + (scroll_ceil - lead)/px_per_sec.\"\"\"\n        expected_ceil = self.FIRST_NOTE_T + (self.SCROLL_CEIL - self.LEAD_PX) / self.PX_PER_SEC_S\n        assert abs(expected_ceil - self.CEIL_T) < 0.1",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "c30ee339-5644-402d-bc81-fe6e81d42fa5",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Wait, test_cursor_continuo_na_transicao_da_musica has a bug: `prev = self._cx(t - 1.0)` then `cur = self._cx(t)` with t unchanged in first iteration... t=FIRST_NOTE_T, prev = cx(2.97) = 225, then loop: cur = cx(3.97)=225, diff 0 ✓; then t += dt. Fine, it works (prev=cur each iteration). OK.\n\nNow add tab_center_px to _mock_calibrate:",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MjA5MTU4LCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Agora o mock da calibração recebe a chave nova:"
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_a294daa7209423b3",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "    def _mock_calibrate(self):\n        return {\n            \"first_note_px\":   50,\n            \"last_note_px\":    3800,\n            \"first_note_time\": 0.5,\n            \"last_note_time\":  9.0,\n            \"px_per_sec\":      450.0,\n            \"tab_center_px\":   25,\n            \"png_width\":       4000,\n            \"png_height\":      240,\n            \"midi_duration\":   9.5,\n        }",
+                "oldStr": "    def _mock_calibrate(self):\n        return {\n            \"first_note_px\":   50,\n            \"last_note_px\":    3800,\n            \"first_note_time\": 0.5,\n            \"last_note_time\":  9.0,\n            \"px_per_sec\":      450.0,\n            \"png_width\":       4000,\n            \"png_height\":      240,\n            \"midi_duration\":   9.5,\n        }",
+                "path": "app/tests/test_overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "54e8fdd8-2b74-462b-9d86-ec4875b1bcb9",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_a294daa7209423b3",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_a294daa7209423b3": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/tests/test_overlay.py",
+                    "oldStr": "    def _mock_calibrate(self):\n        return {\n            \"first_note_px\":   50,\n            \"last_note_px\":    3800,\n            \"first_note_time\": 0.5,\n            \"last_note_time\":  9.0,\n            \"px_per_sec\":      450.0,\n            \"png_width\":       4000,\n            \"png_height\":      240,\n            \"midi_duration\":   9.5,\n        }",
+                    "newStr": "    def _mock_calibrate(self):\n        return {\n            \"first_note_px\":   50,\n            \"last_note_px\":    3800,\n            \"first_note_time\": 0.5,\n            \"last_note_time\":  9.0,\n            \"px_per_sec\":      450.0,\n            \"tab_center_px\":   25,\n            \"png_width\":       4000,\n            \"png_height\":      240,\n            \"midi_duration\":   9.5,\n        }",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "1eb75dd5-4d72-4627-8ee4-b250b4f7ff13",
+        "content": [
+          {
+            "kind": "text",
+            "data": ""
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_b069330629db5dab",
+              "name": "shell",
+              "input": {
+                "command": "cd /home/glauc/music_and_tabs/app && uv run pytest tests/test_overlay.py -q 2>&1 | tail -15"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "a21fe772-8392-417c-9a93-9bdadf847d59",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_b069330629db5dab",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "User denied tool execution. Feedback: eu exeucto as coisas"
+                }
+              ],
+              "status": "error"
+            }
+          }
+        ],
+        "results": {
+          "call_b069330629db5dab": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "ExecuteCmd": {
+                    "command": "cd /home/glauc/music_and_tabs/app && uv run pytest tests/test_overlay.py -q 2>&1 | tail -15",
+                    "working_dir": null
+                  }
+                }
+              }
+            },
+            "result": {
+              "Error": {
+                "Custom": "User denied tool execution. Feedback: eu exeucto as coisas"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "4ea734aa-c348-4900-8791-e4c0c5ac6e70",
+        "content": [
+          {
+            "kind": "text",
+            "data": "Prontinho — as mudanças estão feitas, você roda. Resumo do que foi ajustado:\n\n**`app/modules/video_processing/overlay.py`**\n- `calibrate_scroll`: a varredura do bloco TAB agora é limitada à largura real do PNG (`search_limit = min(500, w)`), corrigindo o `IndexError` nos PNGs sintéticos de 400 e 100px dos testes.\n- `render`: `tab_center_px` passou a ter fallback (`cal.get(\"tab_center_px\", first_note_px // 2)`), então um dict de calibração sem a chave nova não quebra mais.\n\n**`app/tests/test_overlay.py`**\n- `_mock_calibrate` agora inclui `\"tab_center_px\": 25`.\n- `TestCursorLogica` foi reescrita para o novo desenho do cursor (que você validou no vídeo): cursor constante sobre o centro do TAB (x=225) durante toda a rolagem, teste explícito de **continuidade sem salto** na transição da música, avanço monotônico após o crop travar no teto (t≈148s), limites `cursor_max` e não-negatividade.\n- O helper `_cursor_x` replica a nova fórmula: `min(max(note_x - crop, tab_center), cursor_max)` com `crop = clamp(lead + px_per_sec*(t - t_1ªnota), 0, scroll_ceil)`.\n\nPode rodar:\n\n```bash\ncd app && uv run pytest tests/test_overlay.py -q\n```\n\nSe tudo passar, roda a suíte completa (`uv run pytest -q`) para confirmar que nada mais quebrou."
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "Prompt",
+      "data": {
+        "message_id": "0039674c-4c99-4290-843f-3944c8a522cd",
+        "content": [
+          {
+            "kind": "text",
+            "data": "ainda há testes falhando \n======================================================================== FAILURES =========================================================================\n__________________________________________________ TestCalibrateScroll.test_retorna_chaves_obrigatorias ___________________________________________________\ntests/test_overlay.py:42: in test_retorna_chaves_obrigatorias\n    cal = calibrate_scroll(scroll_png, midi_file)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmodules/video_processing/overlay.py:132: in calibrate_scroll\n    raise RuntimeError(\"Não foi possível detectar notas no PNG de rolo.\")\nE   RuntimeError: Não foi possível detectar notas no PNG de rolo.\n------------------------------------------------------------------ Captured stderr call -------------------------------------------------------------------\n2026-12-02 12:10:43.124 -03:00 | DEBUG    | modules.video_processing.overlay:calibrate_scroll:104 - Bloco TAB: x=48..355px (centro 201px)\n__________________________________________________ TestCalibrateScroll.test_first_note_px_menor_que_last __________________________________________________\ntests/test_overlay.py:54: in test_first_note_px_menor_que_last\n    cal = calibrate_scroll(scroll_png, midi_file)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmodules/video_processing/overlay.py:132: in calibrate_scroll\n    raise RuntimeError(\"Não foi possível detectar notas no PNG de rolo.\")\nE   RuntimeError: Não foi possível detectar notas no PNG de rolo.\n------------------------------------------------------------------ Captured stderr call -------------------------------------------------------------------\n2026-12-02 12:10:43.192 -03:00 | DEBUG    | modules.video_processing.overlay:calibrate_scroll:104 - Bloco TAB: x=48..355px (centro 201px)\n______________________________________________________ TestCalibrateScroll.test_px_per_sec_positivo _______________________________________________________\ntests/test_overlay.py:60: in test_px_per_sec_positivo\n    cal = calibrate_scroll(scroll_png, midi_file)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmodules/video_processing/overlay.py:132: in calibrate_scroll\n    raise RuntimeError(\"Não foi possível detectar notas no PNG de rolo.\")\nE   RuntimeError: Não foi possível detectar notas no PNG de rolo.\n------------------------------------------------------------------ Captured stderr call -------------------------------------------------------------------\n2026-12-02 12:10:43.221 -03:00 | DEBUG    | modules.video_processing.overlay:calibrate_scroll:104 - Bloco TAB: x=48..355px (centro 201px)\n_____________________________________________________ TestCalibrateScroll.test_dimensoes_png_corretas _____________________________________________________\ntests/test_overlay.py:66: in test_dimensoes_png_corretas\n    cal = calibrate_scroll(scroll_png, midi_file)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmodules/video_processing/overlay.py:132: in calibrate_scroll\n    raise RuntimeError(\"Não foi possível detectar notas no PNG de rolo.\")\nE   RuntimeError: Não foi possível detectar notas no PNG de rolo.\n------------------------------------------------------------------ Captured stderr call -------------------------------------------------------------------\n2026-12-02 12:10:43.249 -03:00 | DEBUG    | modules.video_processing.overlay:calibrate_scroll:104 - Bloco TAB: x=48..355px (centro 201px)\n____________________________________________________ TestCalibrateScroll.test_tempos_do_midi_corretos _____________________________________________________\ntests/test_overlay.py:74: in test_tempos_do_midi_corretos\n    cal = calibrate_scroll(scroll_png, midi_file)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmodules/video_processing/overlay.py:132: in calibrate_scroll\n    raise RuntimeError(\"Não foi possível detectar notas no PNG de rolo.\")\nE   RuntimeError: Não foi possível detectar notas no PNG de rolo.\n------------------------------------------------------------------ Captured stderr call -------------------------------------------------------------------\n2026-12-02 12:10:43.278 -03:00 | DEBUG    | modules.video_processing.overlay:calibrate_scroll:104 - Bloco TAB: x=48..355px (centro 201px)\n________________________________________________ TestCursorLogica.test_cursor_sobre_o_tab_durante_a_musica ________________________________________________\ntests/test_overlay.py:169: in test_cursor_sobre_o_tab_durante_a_musica\n    assert self._cx(t) == pytest.approx(self.TAB_CENTER_S, abs=1.0), \\\nE   AssertionError: cursor deveria estar no TAB (x=225) em t=147.9s, got 232.3\nE   assert 232.34700000000157 == 225 ± 1\nE     \nE     comparison failed\nE     Obtained: 232.34700000000157\nE     Expected: 225 ± 1\n==================================================================== warnings summary =====================================================================\ntests/test_publishing.py::TestYoutubeUploadValidations::test_levanta_se_video_nao_existe\n  /home/glauc/music_and_tabs/app/.venv/lib/python3.11/site-packages/google/api_core/_python_version_support.py:273: FutureWarning: You are using a Python version (3.11.16) which Google will stop supporting in new releases of google.api_core once it reaches its end of life (2027-10-24). Please upgrade to the latest Python version, or at least Python 3.12, to continue receiving updates for google.api_core past that date.\n    warnings.warn(message, FutureWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n================================================================= short test summary info =================================================================\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_retorna_chaves_obrigatorias - RuntimeError: Não foi possível detectar notas no PNG de rolo.\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_first_note_px_menor_que_last - RuntimeError: Não foi possível detectar notas no PNG de rolo.\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_px_per_sec_positivo - RuntimeError: Não foi possível detectar notas no PNG de rolo.\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_dimensoes_png_corretas - RuntimeError: Não foi possível detectar notas no PNG de rolo.\nFAILED tests/test_overlay.py::TestCalibrateScroll::test_tempos_do_midi_corretos - RuntimeError: Não foi possível detectar notas no PNG de rolo.\nFAILED tests/test_overlay.py::TestCursorLogica::test_cursor_sobre_o_tab_durante_a_musica - AssertionError: cursor deveria estar no TAB (x=225) em t=147.9s, got 232.3\n================================================== 6 failed, 113 passed, 1 skipped, 1 warning in 11.12s ===================================================\nglauc@sapucaia:~/music_and_tabs/app$"
+          }
+        ],
+        "meta": {
+          "timestamp": 1796224273
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "23fcf19c-327c-424c-b73b-f8874e71fb4c",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Two issues:\n\n1. Synthetic PNG (400px, notes as full-height dark columns 48-55 and 348-355): every column of the \"note\" is 60px dark ≥ TAB_DENSE_THRESHOLD(15) → the whole TAB block spans 48..355, tab_block_end=355. Then first-note scan starts at 356, nothing after → None → RuntimeError. The fixture's \"notes\" are indistinguishable from TAB letters by density. Need better discrimination: TAB letters vs notes. In the synthetic PNG both are full-column dark. Hmm.\n\nOptions: make the TAB-dense detection require a *gap* — i.e., find the first dense cluster followed by a gap and then more content? Or: detect the LAST dense cluster ≤ 500 as TAB... In the real PNG, TAB is at 201-255 and notes start 307. In the synthetic, both notes are dense and within 500. So \"TAB block\" detection can't work for the fixture. Simplest: fix the fixture to look more realistic — add a TAB-like dense block and make notes thinner (e.g., 3 dark pixels tall, not 60). The fixture currently marks entire columns dark (60 rows) which is unrealistic. Change fixture: notes = a few rows dark (y 28..33) at x 48-55 and 348-355; and add a TAB block: dense column x 5..12 full height? Hmm but then first-note detection (gap logic) must find first note after the TAB block.\n\nBut user may prefer not to touch fixtures... but the tests' synthetic PNG no longer matches the algorithm's assumptions. The cleanest is updating the fixture to simulate: instrument text? Let's design: width 400:\n- TAB block: x 10..17, dark rows 20..55 (dense, ≥15) → tab_block 10..17, center 13.\n- notes: x 48..55 dark rows 28..33 (6 dark) and x 348..355 same.\n- Then first-note scan from 18: columns 18..47 are dark==0 (white) → gap starts; at 48, dark=6 ≥3 → first_note_px=48 ✓.\n- last = 355. first(48)<last(355) ✓. px_per_sec = (355-48)/(5-1)=76.75>0 ✓.\n- tab_center_px=13.\n\nAlso the white PNG test: no dense → ok.\n\nThat requires editing `_make_minimal_png` in conftest. Also test_png_sem_notas... uses its own inline white PNG — fine.\n\nBut careful: other tests use scroll_png (e.g., render tests with fake mp4) — calibrate is mocked there; the render tests that don't mock calibrate? test_render_levanta_se_video_nao_existe passes without calibration. OK.\n\nAlso test_real uses real PNG ✓.\n\n2. test_cursor_sobre_o_tab at t=147.9 got 232.3: ceiling time. CEIL_T = 3.97 + (17040-78)/117.9 = 3.97 + 143.8 = 147.77. Oops — my constants: 17040 is crop ceiling; crop = 78 + 117.9*(t-3.97); ceiling at t = 3.97 + 16962/117.9 = 147.77. But earlier simulation showed crop=17040 already at t=150 and cursor 481 at 150. At 147.9: crop = 78+117.9*143.93 = 78+16969 = 17047 → clamped 17040; note_x = 303+117.9*143.93 = 303+16968 = 17271; cursor = 17271-17040 = 231 ✓ matches 232.3. So CEIL_T = 147.77 but I wrote 148.0-ish? I computed CEIL_T = 3.97 + (17040-78)/117.9 = 3.97 + 143.87 = 147.84. And my test list had t=147.9 > CEIL_T → already past ceiling. Just change 147.9 to 147.5 in the list (or use CEIL_T - 1). Fix: replace `147.9` with `self.CEIL_T - 1.0`.\n\nLet me edit conftest fixture and test.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MjgyNDYyLCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Duas causas:\n\n1. O PNG sintético desenha as \"notas\" como colunas inteiras escuras (60px), então o detector de bloco TAB (densidade ≥15) engole tudo (x=48..355) e não sobra nota para detectar. O fixture precisa simular um PNG realista: letras TAB densas + notas finas.\n2. No meu teste, o instante do teto é `CEIL_T ≈ 147.8s`, mas usei `t=147.9` na lista da fase de rolagem — já passou do teto."
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_91e07f595fed9260",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,\n                      filename: str = \"scroll.png\") -> Path:\n    \"\"\"\n    Gera um PNG sintético simulando um scroll de tablatura realista:\n      - fundo branco\n      - bloco denso de letras \"TAB\" em x=10..17 (colunas inteiras escuras,\n        como as letras empilhadas de um cabeçalho de tablatura)\n      - notas musicais FINAS em x=48..55 e x=348..355 (apenas ~6px de altura,\n        no meio da pauta — densidade vertical baixa)\n    Usa apenas stdlib — sem Pillow/numpy.\n    \"\"\"\n    import zlib\n\n    TAB_X      = range(10, 18)    # bloco denso (letras TAB)\n    NOTE_XS    = (range(48, 56), range(348, 356))   # notas finas\n    NOTE_ROWS  = range(28, 34)    # 6px de altura no meio da pauta\n\n    rows = []\n    for y in range(height):\n        row = []\n        for x in range(width):\n            if x in TAB_X:\n                row.extend([10, 10, 10])          # letra TAB: coluna densa\n            elif any(x in rng for rng in NOTE_XS) and y in NOTE_ROWS:\n                row.extend([10, 10, 10])          # nota: poucos px escuros\n            else:\n                row.extend([255, 255, 255])       # branco\n        # PNG row: filtro 0 (None) + pixels RGB\n        rows.append(b\"\\x00\" + bytes(row))\n\n    raw = b\"\".join(rows)\n    compressed = zlib.compress(raw)",
+                "oldStr": "def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,\n                      filename: str = \"scroll.png\") -> Path:\n    \"\"\"\n    Gera um PNG sintético simulando um scroll de tablatura:\n    fundo branco com pixels escuros em ~x=50 e ~x=350 (simulando notas).\n    Usa apenas stdlib — sem Pillow/numpy.\n    \"\"\"\n    import zlib\n\n    def pack_pixel(r, g, b):\n        return bytes([r, g, b])\n\n    rows = []\n    for y in range(height):\n        row = []\n        for x in range(width):\n            # Pixels escuros em duas colunas (simulam notas)\n            if x in range(48, 56) or x in range(348, 356):\n                row.extend([10, 10, 10])  # quase preto\n            else:\n                row.extend([255, 255, 255])  # branco\n        # PNG row: filtro 0 (None) + pixels RGB\n        rows.append(b\"\\x00\" + bytes(row))\n\n    raw = b\"\".join(rows)\n    compressed = zlib.compress(raw)",
+                "path": "app/tests/conftest.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "b5391221-fbee-407e-998a-b563a760aeaf",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_91e07f595fed9260",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/conftest.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_91e07f595fed9260": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/tests/conftest.py",
+                    "oldStr": "def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,\n                      filename: str = \"scroll.png\") -> Path:\n    \"\"\"\n    Gera um PNG sintético simulando um scroll de tablatura:\n    fundo branco com pixels escuros em ~x=50 e ~x=350 (simulando notas).\n    Usa apenas stdlib — sem Pillow/numpy.\n    \"\"\"\n    import zlib\n\n    def pack_pixel(r, g, b):\n        return bytes([r, g, b])\n\n    rows = []\n    for y in range(height):\n        row = []\n        for x in range(width):\n            # Pixels escuros em duas colunas (simulam notas)\n            if x in range(48, 56) or x in range(348, 356):\n                row.extend([10, 10, 10])  # quase preto\n            else:\n                row.extend([255, 255, 255])  # branco\n        # PNG row: filtro 0 (None) + pixels RGB\n        rows.append(b\"\\x00\" + bytes(row))\n\n    raw = b\"\".join(rows)\n    compressed = zlib.compress(raw)",
+                    "newStr": "def _make_minimal_png(tmp_path: Path, width: int = 400, height: int = 60,\n                      filename: str = \"scroll.png\") -> Path:\n    \"\"\"\n    Gera um PNG sintético simulando um scroll de tablatura realista:\n      - fundo branco\n      - bloco denso de letras \"TAB\" em x=10..17 (colunas inteiras escuras,\n        como as letras empilhadas de um cabeçalho de tablatura)\n      - notas musicais FINAS em x=48..55 e x=348..355 (apenas ~6px de altura,\n        no meio da pauta — densidade vertical baixa)\n    Usa apenas stdlib — sem Pillow/numpy.\n    \"\"\"\n    import zlib\n\n    TAB_X      = range(10, 18)    # bloco denso (letras TAB)\n    NOTE_XS    = (range(48, 56), range(348, 356))   # notas finas\n    NOTE_ROWS  = range(28, 34)    # 6px de altura no meio da pauta\n\n    rows = []\n    for y in range(height):\n        row = []\n        for x in range(width):\n            if x in TAB_X:\n                row.extend([10, 10, 10])          # letra TAB: coluna densa\n            elif any(x in rng for rng in NOTE_XS) and y in NOTE_ROWS:\n                row.extend([10, 10, 10])          # nota: poucos px escuros\n            else:\n                row.extend([255, 255, 255])       # branco\n        # PNG row: filtro 0 (None) + pixels RGB\n        rows.append(b\"\\x00\" + bytes(row))\n\n    raw = b\"\".join(rows)\n    compressed = zlib.compress(raw)",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/conftest.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "16d2945a-6fb0-4b52-9147-4a8fe3be7e0c",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Now verify the detection on this new fixture: tab dense columns 10..17 (60 dark each) → tab_block 10..17, center 13. First-note scan from 18: 18..47 white (dark=0) → gap; at 48, dark=6 ≥3 → first_note_px=48. last: from 399 leftward: 355 (dark 6) → 355. ✓ first<last, px_per_sec=(355-48)/(5.0-1.0)=76.75.\n\nWait: MIDI last note end — test expects last_note_time ≈ 5.0. all_notes[-1].end = 3.5? The comment in test says \"os ticks acumulam: onset nota 2 = 4.5s, end = 5.0s\" — MIDI events are sequential deltas: note1 on at 1.0, off at 1.5; note2 on delta from 1.5 = 3.0 → 4.5; off +0.5 → 5.0. OK.\n\nNow fix the cursor test t=147.9 → CEIL_T - 1. Also the last-note scan in calibrate: it looks for dark>=3 from right — 356..399 white, 355 ✓.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MzEwOTQzLCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Agora corrijo o instante do teste do cursor (usar `CEIL_T - 1`, ainda na fase de rolagem):"
+          },
+          {
+            "kind": "toolUse",
+            "data": {
+              "toolUseId": "call_89fd5c58926f7ab9",
+              "name": "write",
+              "input": {
+                "command": "strReplace",
+                "newStr": "    def test_cursor_sobre_o_tab_durante_a_musica(self):\n        \"\"\"Do início ao fim da rolagem o cursor fica no centro do TAB.\"\"\"\n        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, self.CEIL_T - 1.0]:",
+                "oldStr": "    def test_cursor_sobre_o_tab_durante_a_musica(self):\n        \"\"\"Do início ao fim da rolagem o cursor fica no centro do TAB.\"\"\"\n        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, 147.9]:",
+                "path": "app/tests/test_overlay.py"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "ToolResults",
+      "data": {
+        "message_id": "e9406f0c-775c-4ad7-beed-e89282e1017c",
+        "content": [
+          {
+            "kind": "toolResult",
+            "data": {
+              "toolUseId": "call_89fd5c58926f7ab9",
+              "content": [
+                {
+                  "kind": "text",
+                  "data": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                }
+              ],
+              "status": "success"
+            }
+          }
+        ],
+        "results": {
+          "call_89fd5c58926f7ab9": {
+            "tool": {
+              "tool_use_purpose": null,
+              "kind": {
+                "BuiltIn": {
+                  "FileWrite": {
+                    "command": "strReplace",
+                    "path": "app/tests/test_overlay.py",
+                    "oldStr": "    def test_cursor_sobre_o_tab_durante_a_musica(self):\n        \"\"\"Do início ao fim da rolagem o cursor fica no centro do TAB.\"\"\"\n        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, 147.9]:",
+                    "newStr": "    def test_cursor_sobre_o_tab_durante_a_musica(self):\n        \"\"\"Do início ao fim da rolagem o cursor fica no centro do TAB.\"\"\"\n        for t in [0, 1, 3, 3.3, 3.97, 5, 50, 100, 140, self.CEIL_T - 1.0]:",
+                    "replaceAll": false
+                  }
+                }
+              }
+            },
+            "result": {
+              "Success": {
+                "items": [
+                  {
+                    "Text": "Successfully replaced 1 occurrence(s) in /home/glauc/music_and_tabs/app/tests/test_overlay.py."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": "v1",
+      "kind": "AssistantMessage",
+      "data": {
+        "message_id": "69abbf79-0cc3-47f0-9463-890562c7f3e6",
+        "content": [
+          {
+            "kind": "thinking",
+            "data": {
+              "text": "Also verify the algorithm against the new fixture before telling user to run — I can run a quick inline simulation of calibrate on a temp PNG built the same way, without pytest (user runs tests). Actually better to just run pytest myself... user said \"eu executo as coisas\" earlier for the render. Running tests is a read-only verification; but they seem to want to run commands themselves. I'll do a quick local check via python (non-destructive) to verify the fixture/algorithm match... They denied my pytest run before. Hmm, that denial was about running pytest (\"eu exeucto as coisas\"). So I should not run. Just explain.\n\nBut I want to sanity check the detection logic on the synthetic PNG mentally once more:\n- arr shape 60x400. search_limit=min(500,400)=400.\n- Dense (>=15 dark) columns: TAB_X 10..17 (60 dark each) ✓; NOTE columns have only 6 dark → not dense ✓. tab_block 10..17, center 13.\n- first note scan from 18: gap when dark==0 (18..47 white) → gap_started; x=48 dark=6 ≥3 → first=48 ✓.\n- last note from 399 → 355 ✓.\n- first(48) < last(355) ✓, px_per_sec = 307/4 = 76.75 > 0 ✓, times from MIDI ✓, dims 400x60 ✓.\n\nAlso test_png_sem_notas: white 100x20 → search 100, no dense → tab 0..0 center 0; scan: all white, no note → RuntimeError ✓.\n\nOne more: `test_real` with real PNG ✓ (unchanged behavior).\n\nAlso check test_dimensoes: png_width 400 ✓.\n\nDone. Tell user to run tests.",
+              "signature": ".KTR~~eyJlbmNyeXB0aW9uUmVnaW9uIjpudWxsLCJtaW50ZWRBdE1zIjoxNzk2MjI0MzI2MTg4LCJtb2RlbEhhc2giOiJrN01TZ1RpSEFGK0giLCJzbG90cyI6W10sInYiOjF9",
+              "redactedContent": [],
+              "modelId": "auto"
+            }
+          },
+          {
+            "kind": "text",
+            "data": "Correções feitas. Resumo do que mudou:\n\n**`app/tests/conftest.py`** — o PNG sintético agora simula a anatomia real de um scroll de tablatura:\n- Letras TAB: colunas densas e escuras de altura completa (x=10..17), como as letras empilhadas do cabeçalho.\n- Notas: faixas finas de ~6px de altura (x=48..55 e x=348..355), densidade vertical baixa.\n\nCom isso o algoritmo se discrimina corretamente: bloco TAB detectado em 10..17 (centro 13px), primeira nota em x=48, última em x=355, `px_per_sec = 307/4 ≈ 76.75`.\n\n**`app/tests/test_overlay.py`** — no teste da fase de rolagem, troquei o `t=147.9` fixo por `CEIL_T - 1.0`. O teto é atingido em ~147.8s (`3.97 + (17040-78)/117.9`), então 147.9 já estava na fase final — daí o cursor em 232 em vez de 225.\n\nO teste `test_png_sem_notas` (PNG todo branco) continua válido: sem bloco denso e sem colunas com ≥3px escuros, o `RuntimeError` é levantado.\n\nRoda aí:\n\n```bash\nuv run pytest tests/test_overlay.py -q\n```\n\nE depois a suíte completa pra confirmar: `uv run pytest -q`."
           }
         ]
       }
