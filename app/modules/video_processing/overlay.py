@@ -75,14 +75,50 @@ def calibrate_scroll(
     arr = np.array(img)
     h, w = arr.shape
 
-    # Primeira nota no PNG (esquerda → direita)
+    # ── Detecta fim do bloco TAB (letras T/A/B à esquerda das cordas) ────────
+    # As letras T/A/B formam o cluster de maior densidade vertical no início
+    # do PNG. Tudo à esquerda desse cluster são textos de instrumento que não
+    # devem ser confundidos com notas musicais.
+    TAB_DENSE_THRESHOLD = 15   # px escuros por coluna → claramente letra TAB
+    NOTE_THRESHOLD      = 3    # px escuros por coluna → nota musical
+    # dark=1 ou dark=2 são as linhas horizontais das cordas (pauta), não notas
+    SEARCH_LIMIT        = 500  # px: o bloco TAB nunca passa disso
+
+    tab_block_start = None
+    tab_block_end = 0
+    for x in range(SEARCH_LIMIT):
+        if np.sum(arr[:, x] < 50) >= TAB_DENSE_THRESHOLD:
+            tab_block_end = x
+            if tab_block_start is None:
+                tab_block_start = x
+
+    if tab_block_start is None:
+        tab_block_start = 0
+
+    # Centro do bloco de letras T/A/B — âncora inicial do cursor amarelo
+    tab_center_px = (tab_block_start + tab_block_end) // 2
+
+    logger.debug(
+        f"Bloco TAB: x={tab_block_start}..{tab_block_end}px "
+        f"(centro {tab_center_px}px)"
+    )
+
+    # ── Primeira nota: primeira coluna com dark >= NOTE_THRESHOLD após um gap ──
+    # Após o bloco TAB há resíduos das letras (dark=3..11, com linhas de corda
+    # dark=1..2 intercaladas). O separador real entre resíduos e notas é uma
+    # sequência de colunas com dark=0 (completamente vazias — sem nem as cordas).
+    # Aguarda dark=0 e então pega a próxima coluna com dark >= NOTE_THRESHOLD.
     first_note_px = None
-    for x in range(w):
-        if np.sum(arr[:, x] < 50) >= 3:
+    gap_started = False
+    for x in range(tab_block_end + 1, w):
+        dark = np.sum(arr[:, x] < 50)
+        if dark == 0:
+            gap_started = True
+        elif gap_started and dark >= NOTE_THRESHOLD:
             first_note_px = x
             break
 
-    # Última nota no PNG (direita → esquerda)
+    # ── Última nota no PNG (direita → esquerda) ───────────────────────────────
     last_note_px = None
     for x in range(w - 1, 0, -1):
         if np.sum(arr[:, x] < 50) >= 3:
@@ -116,6 +152,7 @@ def calibrate_scroll(
         "first_note_time": first_note_time,
         "last_note_time":  last_note_time,
         "px_per_sec":      px_per_sec,
+        "tab_center_px":   tab_center_px,
         "png_width":       w,
         "png_height":      h,
         "midi_duration":   midi_duration,
@@ -123,6 +160,7 @@ def calibrate_scroll(
 
     logger.info(
         f"Calibração: "
+        f"TAB centro x={tab_center_px}px  |  "
         f"1ª nota x={first_note_px}px@{first_note_time:.3f}s  |  "
         f"última x={last_note_px}px@{last_note_time:.3f}s  |  "
         f"escala {px_per_sec:.2f}px/s"
@@ -256,34 +294,51 @@ def render(
     first_note_px = cal["first_note_px"]
     first_note_t  = cal["first_note_time"]
     px_per_sec    = cal["px_per_sec"]
+    tab_center_px = cal["tab_center_px"]
 
     scale        = tab_h / png_h
     scaled_w     = int(png_w * scale)
     first_px_s   = int(first_note_px * scale)
     px_per_sec_s = px_per_sec * scale
+    tab_center_s = int(tab_center_px * scale)
 
     max_crop    = max(0, scaled_w - vid_w)
     scroll_ceil = max_crop
 
     t_base = f"(t-{video_offset:.4f})" if video_offset > 0 else "t"
 
+    # Scroll começa em 0 (mostra o cabeçalho) e avança a partir da primeira nota.
+    # Antes de first_note_t o crop fica parado em 0; depois rola com as notas.
+    # Âncora: lead_px = distância do centro do TAB até a 1ª nota, de modo que
+    # a 1ª nota fique exatamente sob o cursor (que inicia sobre o TAB).
+    lead_px = first_px_s - tab_center_s
     crop_x = (
-        f"\\'min(max({first_px_s}\\, "
-        f"{first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))\\, "
+        f"\\'min(max(0\\, "
+        f"{lead_px}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))\\, "
         f"{scroll_ceil})\\'"
     )
 
     logger.info(
         f"Layout: {vid_w}×{vid_h}+{tab_h}={vid_w}×{total_h}  |  "
         f"Rolo: {png_w}×{png_h}→{scaled_w}×{tab_h}  |  "
-        f"Scroll: {first_px_s}→{scroll_ceil}px @ {px_per_sec_s:.1f}px/s"
+        f"Scroll: 0→{scroll_ceil}px @ {px_per_sec_s:.1f}px/s  |  "
+        f"1ª nota em x={first_px_s}px @ t={first_note_t:.3f}s"
     )
 
     alpha_val  = round(alpha, 3)
     cursor_max = vid_w - cursor_width - 4
-    note_x        = f"({first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))"
-    crop_x_dyn    = f"min(max({first_px_s}, {note_x}), {scroll_ceil})"
-    cursor_x_expr = f"min(max(0, {note_x}-({crop_x_dyn})), {cursor_max})"
+
+    # Posição absoluta da nota no PNG escalado (pode ser negativa antes da música)
+    note_x     = f"({first_px_s}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f}))"
+    # Crop dinâmico: igual ao crop_x mas sem as aspas escapadas (para aritmética interna)
+    crop_x_dyn = f"min(max(0, {lead_px}+{px_per_sec_s:.4f}*({t_base}-{first_note_t:.4f})), {scroll_ceil})"
+    # Cursor: nota corrente relativa ao crop, mas nunca à esquerda do centro do
+    # TAB (onde ele inicia). Como o crop é ancorado com lead_px, enquanto a
+    # faixa rola a nota corrente fica sempre sob o cursor em x=tab_center_s —
+    # sem salto, sem transição, o cursor simplesmente acompanha a rolagem.
+    # Quando o crop atinge o teto (fim da faixa), o cursor segue avançando
+    # para a direita até o fim da imagem.
+    cursor_x_expr = f"min(max({note_x}-({crop_x_dyn}), {tab_center_s}), {cursor_max})"
 
     # filter_complex: apenas vídeo — sem nenhum filtro de áudio
     filter_complex = (
